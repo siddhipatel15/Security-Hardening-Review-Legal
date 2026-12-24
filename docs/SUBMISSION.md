@@ -11,7 +11,7 @@
 
 ## Mandatory Submission Links *(replace placeholders before final upload)*
 
-- **GitHub Repository URL**: `https://github.com/YOUR_USERNAME/lexshield-security-hardening` *(pending push approval)*
+- **GitHub Repository URL**: `https://github.com/siddhipatel15/Security-Hardening-Review-Legal`
 - **Live Application URL / Deployment Proof**: `PENDING — public host not provisioned; start Docker Desktop locally to capture live Compose/smoke proof`
 - **Five-Minute Demonstration Video URL**: `PENDING — intern must record & upload using docs/DEMO_SCRIPT.md`
 - **Retrospective Document**: [docs/RETROSPECTIVE.md](RETROSPECTIVE.md)
@@ -50,4 +50,4 @@ Completed LexShield — Legal Application Security Hardening (Stage 4 Capstone) 
 - **Key Takeaways**: Iterative scanning catches newly introduced CVEs immediately; manual review distinguishes real vulnerabilities from Bandit false positives (`B311`, `B106`).
 - **Pending / Tomorrow's Plan**: Start Docker Desktop to run live Compose stack, PostgreSQL/Redis integration tests, Trivy/ZAP scans, backup restore drill, and Locust 10× benchmarks; record 5-min demo video; push repo and fill final submission URLs.
 - **Tools Used**: Python, FastAPI, SQLAlchemy 2.x, Alembic, PostgreSQL, Redis, PyJWT, Argon2id, Prometheus, Grafana, Nginx, Docker Compose, GitHub Actions, Bandit, `pip-audit`, Ruff, Mypy, Pytest, Locust.
-- **GitHub Link**: `https://github.com/YOUR_USERNAME/lexshield-security-hardening`
+- **GitHub Link**: `https://github.com/siddhipatel15/Security-Hardening-Review-Legal`

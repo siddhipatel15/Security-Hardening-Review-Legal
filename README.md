@@ -125,5 +125,5 @@ ruff check app tests/security
 ## Repository Author & Links *(placeholders)*
 
 - **Author**: `YOUR_NAME`
-- **GitHub**: `https://github.com/YOUR_USERNAME/lexshield-security-hardening`
+- **GitHub**: `https://github.com/siddhipatel15/Security-Hardening-Review-Legal`
 - **Demo Video**: `PENDING`
