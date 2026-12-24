@@ -1,4 +1,4 @@
-"""Pydantic schemas for order management endpoints."""
+"""Pydantic schemas for order management endpoints (owner-bound, LEX-002)."""
 
 from __future__ import annotations
 
@@ -9,7 +9,11 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 
 class OrderCreate(BaseModel):
-    """Payload to create a new employee order."""
+    """Payload to create a new employee order.
+
+    employee_reference is derived server-side from the authenticated user unless
+    a privileged role explicitly specifies one.
+    """
 
     order_reference: str = Field(
         ...,
@@ -18,17 +22,27 @@ class OrderCreate(BaseModel):
         examples=["ORD-2026-0001"],
         description="Unique business order reference.",
     )
-    employee_reference: str = Field(
-        ...,
+    employee_reference: str | None = Field(
+        default=None,
         min_length=1,
         max_length=100,
         examples=["EMP-LEGAL-042"],
-        description="Non-sensitive employee identifier.",
+        description="Optional for privileged roles only; regular users are bound to their own.",
     )
 
-    @field_validator("order_reference", "employee_reference")
+    @field_validator("order_reference")
     @classmethod
-    def strip_text(cls, value: str) -> str:
+    def strip_required_text(cls, value: str) -> str:
+        stripped = value.strip()
+        if not stripped:
+            raise ValueError("Field cannot be blank")
+        return stripped
+
+    @field_validator("employee_reference")
+    @classmethod
+    def strip_optional_text(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
         stripped = value.strip()
         if not stripped:
             raise ValueError("Field cannot be blank")
@@ -43,6 +57,7 @@ class OrderResponse(BaseModel):
     id: uuid.UUID
     order_reference: str
     employee_reference: str
+    owner_user_id: uuid.UUID | None
     status: str
     created_at: datetime
     updated_at: datetime

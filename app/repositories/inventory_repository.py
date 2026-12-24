@@ -1,4 +1,4 @@
-"""Database access repository for inventory items."""
+"""Database access repository for inventory items (escaped ILIKE wildcards, LEX-008)."""
 
 from __future__ import annotations
 
@@ -8,6 +8,11 @@ from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
 from app.models.inventory import Inventory
+
+
+def escape_like_pattern(value: str) -> str:
+    """Escape SQL LIKE/ILIKE metacharacters so user input matches literally."""
+    return value.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
 
 
 class InventoryRepository:
@@ -49,8 +54,14 @@ class InventoryRepository:
     ) -> tuple[list[Inventory], int]:
         filters = []
         if search:
-            pattern = f"%{search.strip()}%"
-            filters.append(or_(Inventory.sku.ilike(pattern), Inventory.name.ilike(pattern)))
+            escaped = escape_like_pattern(search.strip())
+            pattern = f"%{escaped}%"
+            filters.append(
+                or_(
+                    Inventory.sku.ilike(pattern, escape="\\"),
+                    Inventory.name.ilike(pattern, escape="\\"),
+                )
+            )
         if category:
             filters.append(Inventory.category == category.strip())
 

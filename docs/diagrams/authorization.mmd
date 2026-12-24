@@ -1,0 +1,13 @@
+flowchart TD
+    REQ[Incoming Request] --> HDR[RequestID & Security Headers Middleware]
+    HDR --> AUTH[Extract & Verify Bearer JWT]
+    AUTH -- Missing / Invalid / Expired / Revoked --> E401[401 Unauthorized + Audit Log]
+    AUTH -- Valid --> ACT{User Active in DB?}
+    ACT -- No --> E401
+    ACT -- Yes --> RBAC{Role Allowed for Operation?}
+    RBAC -- No --> E403[403 Forbidden + Audit Log]
+    RBAC -- Yes --> OWN{Resource Owned or Privileged Role?}
+    OWN -- No --> E403B[403/404 Deny + Audit Log]
+    OWN -- Yes --> SVC[Execute Transactional Service Logic]
+    SVC --> AUD[Record Audit Event & Prometheus Metric]
+    AUD --> RES[Localized JSON Response en/hi/gu]

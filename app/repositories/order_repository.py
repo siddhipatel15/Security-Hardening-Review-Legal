@@ -1,4 +1,4 @@
-"""Database access repository for orders."""
+"""Database access repository for orders with owner scoping (LEX-002)."""
 
 from __future__ import annotations
 
@@ -46,12 +46,15 @@ class OrderRepository:
         page_size: int,
         status: str | None = None,
         employee_reference: str | None = None,
+        owner_user_id: uuid.UUID | None = None,
     ) -> tuple[list[Order], int]:
         filters = []
         if status:
             filters.append(Order.status == status.strip().upper())
         if employee_reference:
             filters.append(Order.employee_reference == employee_reference.strip())
+        if owner_user_id is not None:
+            filters.append(Order.owner_user_id == owner_user_id)
 
         count_stmt = select(func.count(Order.id))
         items_stmt = select(Order)

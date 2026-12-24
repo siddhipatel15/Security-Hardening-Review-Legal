@@ -1,0 +1,91 @@
+{
+  "project": "LexShield — Legal Application Security Hardening",
+  "version": "2.0.0",
+  "branch": "hardening/lexshield-v2",
+  "baseline_commit_sha": "87bc6a8485e58656fcbfe0571663a63274752373",
+  "baseline_tag": "baseline-v1.0.0",
+  "scan_date_utc": "2026-12-24",
+  "host_python_version": "3.14.11",
+  "target_python_version": "3.12.8",
+  "tools": {
+    "bandit": {
+      "version": "1.9.4",
+      "status": "completed",
+      "exit_code": 1,
+      "high": 0,
+      "medium": 0,
+      "low": 2,
+      "notes": "2 reviewed LOW false positives: B311 (retry jitter) and B106 (token_type='bearer')."
+    },
+    "pip_audit": {
+      "version": "2.10.1",
+      "status": "completed",
+      "exit_code": 0,
+      "packages_scanned": 20,
+      "vulnerable_packages": 0,
+      "unique_advisories": 0,
+      "notes": "python-dotenv 1.0.1->1.2.2 (CVE-2026-28684) and PyJWT 2.10.1->2.15.1."
+    },
+    "gitleaks": {
+      "version": "latest (zricethezav/gitleaks)",
+      "status": "completed",
+      "exit_code": 0,
+      "commits_scanned": 5,
+      "findings": 0,
+      "report": "reports/after/gitleaks-redacted.json"
+    },
+    "sbom": {
+      "status": "completed",
+      "file": "reports/security/sbom.cdx.json",
+      "format": "CycloneDX JSON"
+    },
+    "pytest": {
+      "version": "9.2.0",
+      "status": "completed",
+      "passed": 69,
+      "failed": 0,
+      "security_modules_coverage_percent": 91.67
+    },
+    "ruff": {
+      "version": "0.17.8",
+      "status": "completed",
+      "exit_code": 0,
+      "errors": 0
+    },
+    "mypy": {
+      "version": "2.5.0",
+      "status": "completed",
+      "exit_code": 1,
+      "files_checked": 67,
+      "errors": 2
+    },
+    "backup_restore_rehearsal": {
+      "status": "completed",
+      "archive_sha256": "a6e7dad8dbc3b42cc6cc64fd3ab7f5b3c6b6ef9c1d0edb3a5669b7f57cf118aa",
+      "row_count_match": true,
+      "counts": {"audit_logs": 2, "inventory": 1, "users": 1}
+    },
+    "live_docker_deployment": {
+      "status": "completed",
+      "containers": 10,
+      "smoke_test": "PASS",
+      "report": "reports/deployment/live-verification.md"
+    },
+    "locust_normal": {
+      "version": "2.32.10",
+      "status": "completed_throttled",
+      "exit_code": 1,
+      "requests": 108,
+      "failures": 108,
+      "notes": "Single-IP burst triggered Nginx 503 limit_req/limit_conn while Trivy/ZAP extracted concurrently."
+    },
+    "trivy": {
+      "status": "blocked_host_disk_full",
+      "notes": "Host C: drive reached 0.01 GB free during DB extraction (input/output error). D: has 122.61 GB free; configured in CI .github/workflows/security.yml."
+    },
+    "owasp_zap": {
+      "status": "blocked_host_disk_full",
+      "notes": "Host C: drive reached 0.01 GB free during image extraction; scan guide in security_scans/zap/README.md."
+    }
+  }
+}

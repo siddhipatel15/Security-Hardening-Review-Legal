@@ -145,6 +145,7 @@ class ReservationService:
         status: str | None = None,
         inventory_id: uuid.UUID | None = None,
         order_id: uuid.UUID | None = None,
+        owner_user_id: uuid.UUID | None = None,
     ) -> tuple[list[Reservation], int]:
         return self.reservation_repo.list_reservations(
             page=page,
@@ -152,6 +153,7 @@ class ReservationService:
             status=status,
             inventory_id=inventory_id,
             order_id=order_id,
+            owner_user_id=owner_user_id,
         )
 
     def list_expired_candidate_ids(
@@ -173,6 +175,7 @@ class ReservationService:
         order_id: uuid.UUID,
         quantity: int,
         idempotency_key: str,
+        owner_user_id: uuid.UUID | None = None,
         now: datetime | None = None,
     ) -> tuple[Reservation, bool]:
         """Reserve inventory atomically. Returns (reservation, is_idempotent_replay)."""
@@ -196,6 +199,7 @@ class ReservationService:
                     order_id=order_id,
                     quantity=quantity,
                     idempotency_key=cleaned_key,
+                    owner_user_id=owner_user_id,
                     request_hash=request_hash,
                     now=ensure_utc(now) if now is not None else utc_now(),
                 )
@@ -225,12 +229,16 @@ class ReservationService:
         order_id: uuid.UUID,
         quantity: int,
         idempotency_key: str,
+        owner_user_id: uuid.UUID | None,
         request_hash: str,
         now: datetime,
     ) -> tuple[Reservation, bool]:
         try:
-            # Fast non-locking idempotency check before acquiring row locks.
-            existing_by_key = self.reservation_repo.get_by_idempotency_key(idempotency_key)
+            # Fast non-locking idempotency check scoped strictly to owner_user_id (LEX-002).
+            existing_by_key = self.reservation_repo.get_by_idempotency_key(
+                idempotency_key,
+                owner_user_id=owner_user_id,
+            )
             if existing_by_key is not None:
                 replay = self._validate_idempotency_replay(
                     existing_by_key,
@@ -243,8 +251,11 @@ class ReservationService:
             # Acquire locks in canonical order: Inventory -> Order.
             inventory, order = self._lock_inventory_and_order(inventory_id, order_id)
 
-            # Re-check idempotency key and existing order reservation under locks.
-            existing_by_key = self.reservation_repo.get_by_idempotency_key(idempotency_key)
+            # Re-check owner-scoped idempotency key and existing order reservation under locks.
+            existing_by_key = self.reservation_repo.get_by_idempotency_key(
+                idempotency_key,
+                owner_user_id=owner_user_id,
+            )
             if existing_by_key is not None:
                 replay = self._validate_idempotency_replay(
                     existing_by_key,
@@ -294,6 +305,7 @@ class ReservationService:
             reservation = Reservation(
                 order_id=order.id,
                 inventory_id=inventory.id,
+                owner_user_id=owner_user_id if owner_user_id is not None else order.owner_user_id,
                 quantity=quantity,
                 status=ReservationStatus.ACTIVE.value,
                 idempotency_key=idempotency_key,
@@ -308,8 +320,11 @@ class ReservationService:
             self.db.commit()
         except IntegrityError as exc:
             self.db.rollback()
-            # Concurrent race may have inserted the same idempotency_key or order_id.
-            existing_by_key = self.reservation_repo.get_by_idempotency_key(idempotency_key)
+            # Concurrent race may have inserted the same (owner_user_id, idempotency_key).
+            existing_by_key = self.reservation_repo.get_by_idempotency_key(
+                idempotency_key,
+                owner_user_id=owner_user_id,
+            )
             if existing_by_key is not None:
                 replay = self._validate_idempotency_replay(
                     existing_by_key,

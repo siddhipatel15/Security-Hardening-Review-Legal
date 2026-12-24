@@ -1,0 +1,27 @@
+sequenceDiagram
+    actor U as User
+    participant N as Nginx
+    participant API as FastAPI
+    participant R as Redis
+    participant DB as PostgreSQL
+
+    U->>N: POST /api/v1/auth/login (email, password)
+    N->>API: Forward + X-Real-IP + X-Request-ID
+    API->>R: Atomic rate-limit check (IP + account)
+    alt Rate limit exceeded or Redis unavailable
+        R-->>API: Denied / Error (fail-closed)
+        API-->>U: 429 Too Many Requests / 503 Unavailable
+    else Allowed
+        API->>DB: Lookup user by normalized email
+        API->>API: Argon2id verify (off event loop)
+        alt Invalid credentials or inactive user
+            API->>R: Increment failure counter (TTL window)
+            API->>DB: Write audit_log (login_failed)
+            API-->>U: 401 Generic authentication error
+        else Valid active user
+            API->>R: Reset account failure counter
+            API->>API: Sign HS256 JWT (sub, role, jti, iss, aud, exp)
+            API->>DB: Write audit_log (login_succeeded)
+            API-->>U: 200 Access Token (Cache-Control: no-store)
+        end
+    end

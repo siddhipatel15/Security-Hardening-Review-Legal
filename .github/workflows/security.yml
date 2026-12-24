@@ -1,0 +1,75 @@
+name: Security Scans
+
+on:
+  push:
+    branches: ["main", "hardening/**"]
+  pull_request:
+    branches: ["main"]
+  schedule:
+    - cron: "0 3 * * 1"
+
+permissions:
+  contents: read
+
+jobs:
+  static-dependency-secret-scans:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository (full history for Gitleaks)
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: "3.12"
+
+      - name: Install scanners
+        run: pip install bandit==1.9.4 pip-audit==2.10.1
+
+      - name: Run Bandit static security scan
+        run: |
+          mkdir -p reports/security
+          bandit -r app -c .bandit -f json -o reports/security/bandit.json
+
+      - name: Run pip-audit dependency scan & CycloneDX SBOM
+        run: |
+          pip-audit -r requirements.txt --no-deps --disable-pip -f json -o reports/security/pip-audit.json
+          pip-audit -r requirements.txt --no-deps --disable-pip -f cyclonedx-json -o reports/security/sbom.cdx.json
+
+      - name: Run Gitleaks secret scan
+        uses: gitleaks/gitleaks-action@83373cf2f8c4db6e24b41c1a9b086bb9619e9cd3 # v2.3.7
+        env:
+          GITLEAKS_CONFIG: .gitleaks.toml
+          GITLEAKS_ENABLE_UPLOAD_ARTIFACT: true
+
+      - name: Build container image for Trivy scan
+        run: docker build -t lexshield:${{ github.sha }} .
+
+      - name: Run Trivy filesystem and image scan (fail on CRITICAL/HIGH)
+        uses: aquasecurity/trivy-action@915b19bbe73b92a6cf82a1bc12b087c9a19a5fe2 # v0.28.0
+        with:
+          scan-type: fs
+          scan-ref: .
+          format: json
+          output: reports/security/trivy-fs.json
+          severity: HIGH,CRITICAL
+          exit-code: "1"
+
+      - name: Run Trivy image scan
+        uses: aquasecurity/trivy-action@915b19bbe73b92a6cf82a1bc12b087c9a19a5fe2 # v0.28.0
+        with:
+          scan-type: image
+          image-ref: lexshield:${{ github.sha }}
+          format: json
+          output: reports/security/trivy-image.json
+          severity: HIGH,CRITICAL
+          exit-code: "1"
+
+      - name: Upload sanitized security scan artifacts
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: security-scan-reports
+          path: reports/security/

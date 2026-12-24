@@ -1,4 +1,4 @@
-"""Database access repository for reservations."""
+"""Database access repository for reservations with owner-scoped idempotency (LEX-002)."""
 
 from __future__ import annotations
 
@@ -49,12 +49,19 @@ class ReservationRepository:
         )
         return self.db.execute(stmt).scalar_one_or_none()
 
-    def get_by_idempotency_key(self, idempotency_key: str) -> Reservation | None:
-        stmt = (
-            select(Reservation)
-            .where(Reservation.idempotency_key == idempotency_key)
-            .execution_options(populate_existing=True)
-        )
+    def get_by_idempotency_key(
+        self,
+        idempotency_key: str,
+        *,
+        owner_user_id: uuid.UUID | None = None,
+    ) -> Reservation | None:
+        """Lookup idempotency key strictly scoped to owner_user_id when provided."""
+        stmt = select(Reservation).where(Reservation.idempotency_key == idempotency_key)
+        if owner_user_id is not None:
+            stmt = stmt.where(Reservation.owner_user_id == owner_user_id)
+        else:
+            stmt = stmt.where(Reservation.owner_user_id.is_(None))
+        stmt = stmt.execution_options(populate_existing=True)
         return self.db.execute(stmt).scalar_one_or_none()
 
     def get_by_order_id(self, order_id: uuid.UUID) -> Reservation | None:
@@ -91,6 +98,7 @@ class ReservationRepository:
         status: str | None = None,
         inventory_id: uuid.UUID | None = None,
         order_id: uuid.UUID | None = None,
+        owner_user_id: uuid.UUID | None = None,
     ) -> tuple[list[Reservation], int]:
         filters = []
         if status:
@@ -99,6 +107,8 @@ class ReservationRepository:
             filters.append(Reservation.inventory_id == inventory_id)
         if order_id is not None:
             filters.append(Reservation.order_id == order_id)
+        if owner_user_id is not None:
+            filters.append(Reservation.owner_user_id == owner_user_id)
 
         count_stmt = select(func.count(Reservation.id))
         items_stmt = select(Reservation)

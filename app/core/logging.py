@@ -1,4 +1,4 @@
-"""Structured JSON logging with request ID propagation."""
+"""Structured JSON logging with request ID propagation and secret redaction."""
 
 from __future__ import annotations
 
@@ -9,13 +9,19 @@ from contextvars import ContextVar
 from datetime import UTC, datetime
 from typing import Any
 
+from app.security.redaction import redact_text
+
 request_id_var: ContextVar[str | None] = ContextVar("request_id", default=None)
 
 _EXTRA_FIELDS = (
     "operation",
+    "actor_id",
+    "actor_role",
     "inventory_id",
     "order_id",
     "reservation_id",
+    "resource_type",
+    "resource_id",
     "outcome",
     "error_code",
     "processed_count",
@@ -26,23 +32,26 @@ _EXTRA_FIELDS = (
 
 
 class JsonLogFormatter(logging.Formatter):
-    """Formats log records as single-line structured JSON objects."""
+    """Formats log records as single-line redacted structured JSON objects."""
 
     def format(self, record: logging.LogRecord) -> str:
         payload: dict[str, Any] = {
             "timestamp": datetime.now(UTC).isoformat().replace("+00:00", "Z"),
             "level": record.levelname,
             "logger": record.name,
-            "message": record.getMessage(),
+            "message": redact_text(record.getMessage()),
             "request_id": request_id_var.get(),
         }
         for field in _EXTRA_FIELDS:
             value = getattr(record, field, None)
             if value is not None:
-                payload[field] = str(value) if not isinstance(value, int | float | bool) else value
+                if isinstance(value, int | float | bool):
+                    payload[field] = value
+                else:
+                    payload[field] = redact_text(str(value))
 
         if record.exc_info:
-            payload["exception"] = self.formatException(record.exc_info)
+            payload["exception"] = redact_text(self.formatException(record.exc_info))
 
         return json.dumps(payload, ensure_ascii=False)
 
@@ -57,7 +66,6 @@ def configure_logging(log_level: str = "INFO") -> None:
     root_logger.addHandler(handler)
     root_logger.setLevel(log_level.upper())
 
-    # Reduce noisy third-party loggers while preserving warnings/errors.
     logging.getLogger("uvicorn.access").setLevel(logging.WARNING)
     logging.getLogger("sqlalchemy.engine").setLevel(logging.WARNING)
 

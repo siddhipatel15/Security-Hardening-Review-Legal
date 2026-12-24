@@ -1,0 +1,1094 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8"/>
+    <title id="head-title">test-report.html</title>
+      <style type="text/css">body {
+  font-family: Helvetica, Arial, sans-serif;
+  font-size: 12px;
+  /* do not increase min-width as some may use split screens */
+  min-width: 800px;
+  color: #999;
+}
+
+h1 {
+  font-size: 24px;
+  color: black;
+}
+
+h2 {
+  font-size: 16px;
+  color: black;
+}
+
+p {
+  color: black;
+}
+
+a {
+  color: #999;
+}
+
+table {
+  border-collapse: collapse;
+}
+
+/******************************
+ * SUMMARY INFORMATION
+ ******************************/
+#environment td {
+  padding: 5px;
+  border: 1px solid #e6e6e6;
+  vertical-align: top;
+}
+#environment tr:nth-child(odd) {
+  background-color: #f6f6f6;
+}
+#environment ul {
+  margin: 0;
+  padding: 0 20px;
+}
+
+/******************************
+ * TEST RESULT COLORS
+ ******************************/
+span.passed,
+.passed .col-result {
+  color: green;
+}
+
+span.skipped,
+span.xfailed,
+span.rerun,
+.skipped .col-result,
+.xfailed .col-result,
+.rerun .col-result {
+  color: orange;
+}
+
+span.error,
+span.failed,
+span.xpassed,
+.error .col-result,
+.failed .col-result,
+.xpassed .col-result {
+  color: red;
+}
+
+.col-links__extra {
+  margin-right: 3px;
+}
+
+/******************************
+ * RESULTS TABLE
+ *
+ * 1. Table Layout
+ * 2. Extra
+ * 3. Sorting items
+ *
+ ******************************/
+/*------------------
+ * 1. Table Layout
+ *------------------*/
+#results-table {
+  border: 1px solid #e6e6e6;
+  color: #999;
+  font-size: 12px;
+  width: 100%;
+}
+#results-table th,
+#results-table td {
+  padding: 5px;
+  border: 1px solid #e6e6e6;
+  text-align: left;
+}
+#results-table th {
+  font-weight: bold;
+}
+
+/*------------------
+ * 2. Extra
+ *------------------*/
+.logwrapper {
+  max-height: 230px;
+  overflow-y: scroll;
+  background-color: #e6e6e6;
+}
+.logwrapper.expanded {
+  max-height: none;
+}
+.logwrapper.expanded .logexpander:after {
+  content: "collapse [-]";
+}
+.logwrapper .logexpander {
+  z-index: 1;
+  position: sticky;
+  top: 10px;
+  width: max-content;
+  border: 1px solid;
+  border-radius: 3px;
+  padding: 5px 7px;
+  margin: 10px 0 10px calc(100% - 80px);
+  cursor: pointer;
+  background-color: #e6e6e6;
+}
+.logwrapper .logexpander:after {
+  content: "expand [+]";
+}
+.logwrapper .logexpander:hover {
+  color: #000;
+  border-color: #000;
+}
+.logwrapper .log {
+  min-height: 40px;
+  position: relative;
+  top: -50px;
+  height: calc(100% + 50px);
+  border: 1px solid #e6e6e6;
+  color: black;
+  display: block;
+  font-family: "Courier New", Courier, monospace;
+  padding: 5px;
+  padding-right: 80px;
+  white-space: pre-wrap;
+}
+
+div.media {
+  border: 1px solid #e6e6e6;
+  float: right;
+  height: 240px;
+  margin: 0 5px;
+  overflow: hidden;
+  width: 320px;
+}
+
+.media-container {
+  display: grid;
+  grid-template-columns: 25px auto 25px;
+  align-items: center;
+  flex: 1 1;
+  overflow: hidden;
+  height: 200px;
+}
+
+.media-container--fullscreen {
+  grid-template-columns: 0px auto 0px;
+}
+
+.media-container__nav--right,
+.media-container__nav--left {
+  text-align: center;
+  cursor: pointer;
+}
+
+.media-container__viewport {
+  cursor: pointer;
+  text-align: center;
+  height: inherit;
+}
+.media-container__viewport img,
+.media-container__viewport video {
+  object-fit: cover;
+  width: 100%;
+  max-height: 100%;
+}
+
+.media__name,
+.media__counter {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-around;
+  flex: 0 0 25px;
+  align-items: center;
+}
+
+.collapsible td:not(.col-links) {
+  cursor: pointer;
+}
+.collapsible td:not(.col-links):hover::after {
+  color: #bbb;
+  font-style: italic;
+  cursor: pointer;
+}
+
+.col-result {
+  width: 130px;
+}
+.col-result:hover::after {
+  content: " (hide details)";
+}
+
+.col-result.collapsed:hover::after {
+  content: " (show details)";
+}
+
+#environment-header h2:hover::after {
+  content: " (hide details)";
+  color: #bbb;
+  font-style: italic;
+  cursor: pointer;
+  font-size: 12px;
+}
+
+#environment-header.collapsed h2:hover::after {
+  content: " (show details)";
+  color: #bbb;
+  font-style: italic;
+  cursor: pointer;
+  font-size: 12px;
+}
+
+/*------------------
+ * 3. Sorting items
+ *------------------*/
+.sortable {
+  cursor: pointer;
+}
+.sortable.desc:after {
+  content: " ";
+  position: relative;
+  left: 5px;
+  bottom: -12.5px;
+  border: 10px solid #4caf50;
+  border-bottom: 0;
+  border-left-color: transparent;
+  border-right-color: transparent;
+}
+.sortable.asc:after {
+  content: " ";
+  position: relative;
+  left: 5px;
+  bottom: 12.5px;
+  border: 10px solid #4caf50;
+  border-top: 0;
+  border-left-color: transparent;
+  border-right-color: transparent;
+}
+
+.hidden, .summary__reload__button.hidden {
+  display: none;
+}
+
+.summary__data {
+  flex: 0 0 550px;
+}
+.summary__reload {
+  flex: 1 1;
+  display: flex;
+  justify-content: center;
+}
+.summary__reload__button {
+  flex: 0 0 300px;
+  display: flex;
+  color: white;
+  font-weight: bold;
+  background-color: #4caf50;
+  text-align: center;
+  justify-content: center;
+  align-items: center;
+  border-radius: 3px;
+  cursor: pointer;
+}
+.summary__reload__button:hover {
+  background-color: #46a049;
+}
+.summary__spacer {
+  flex: 0 0 550px;
+}
+
+.controls {
+  display: flex;
+  justify-content: space-between;
+}
+
+.filters,
+.collapse {
+  display: flex;
+  align-items: center;
+}
+.filters button,
+.collapse button {
+  color: #999;
+  border: none;
+  background: none;
+  cursor: pointer;
+  text-decoration: underline;
+}
+.filters button:hover,
+.collapse button:hover {
+  color: #ccc;
+}
+
+.filter__label {
+  margin-right: 10px;
+}
+
+      </style>
+    
+  </head>
+  <body>
+    <h1 id="title">test-report.html</h1>
+    <p>Report generated on 24-Dec-2026 at 11:54:05 by <a href="https://pypi.python.org/pypi/pytest-html">pytest-html</a>
+        v4.2.0</p>
+    <div id="environment-header">
+      <h2>Environment</h2>
+    </div>
+    <table id="environment"></table>
+    <!-- TEMPLATES -->
+      <template id="template_environment_row">
+      <tr>
+        <td></td>
+        <td></td>
+      </tr>
+    </template>
+    <template id="template_results-table__body--empty">
+      <tbody class="results-table-row">
+        <tr id="not-found-message">
+          <td colspan="4">No results found. Check the filters.</td>
+        </tr>
+      </tbody>
+    </template>
+    <template id="template_results-table__tbody">
+      <tbody class="results-table-row">
+        <tr class="collapsible">
+        </tr>
+        <tr class="extras-row">
+          <td class="extra" colspan="4">
+            <div class="extraHTML"></div>
+            <div class="media">
+              <div class="media-container">
+                  <div class="media-container__nav--left">&lt;</div>
+                  <div class="media-container__viewport">
+                    <img src="" />
+                    <video controls>
+                      <source src="" type="video/mp4">
+                    </video>
+                  </div>
+                  <div class="media-container__nav--right">&gt;</div>
+                </div>
+                <div class="media__name"></div>
+                <div class="media__counter"></div>
+            </div>
+            <div class="logwrapper">
+              <div class="logexpander"></div>
+              <div class="log"></div>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </template>
+    <!-- END TEMPLATES -->
+    <div class="summary">
+      <div class="summary__data">
+        <h2>Summary</h2>
+        <div class="additional-summary prefix">
+        </div>
+        <p class="run-count">69 tests took 00:00:08.</p>
+        <p class="filter">(Un)check the boxes to filter the results.</p>
+        <div class="summary__reload">
+          <div class="summary__reload__button hidden" onclick="location.reload()">
+            <div>There are still tests running. <br />Reload this page to get the latest results!</div>
+          </div>
+        </div>
+        <div class="summary__spacer"></div>
+        <div class="controls">
+          <div class="filters">
+            <input checked="true" class="filter" name="filter_checkbox" type="checkbox" data-test-result="failed" disabled>
+            <span class="failed">0 Failed,</span>
+            <input checked="true" class="filter" name="filter_checkbox" type="checkbox" data-test-result="passed" >
+            <span class="passed">69 Passed,</span>
+            <input checked="true" class="filter" name="filter_checkbox" type="checkbox" data-test-result="skipped" disabled>
+            <span class="skipped">0 Skipped,</span>
+            <input checked="true" class="filter" name="filter_checkbox" type="checkbox" data-test-result="xfailed" disabled>
+            <span class="xfailed">0 Expected failures,</span>
+            <input checked="true" class="filter" name="filter_checkbox" type="checkbox" data-test-result="xpassed" disabled>
+            <span class="xpassed">0 Unexpected passes,</span>
+            <input checked="true" class="filter" name="filter_checkbox" type="checkbox" data-test-result="error" disabled>
+            <span class="error">0 Errors,</span>
+            <input checked="true" class="filter" name="filter_checkbox" type="checkbox" data-test-result="rerun" disabled>
+            <span class="rerun">0 Reruns</span>
+            <input checked="true" class="filter" name="filter_checkbox" type="checkbox" data-test-result="retried" disabled>
+            <span class="retried">0 Retried,</span>
+          </div>
+          <div class="collapse">
+            <button id="show_all_details">Show all details</button>&nbsp;/&nbsp;<button id="hide_all_details">Hide all details</button>
+          </div>
+        </div>
+      </div>
+      <div class="additional-summary summary">
+      </div>
+      <div class="additional-summary postfix">
+      </div>
+    </div>
+    <table id="results-table">
+      <thead id="results-table-head">
+        <tr>
+          <th class="sortable" data-column-type="result">Result</th>
+          <th class="sortable" data-column-type="testId">Test</th>
+          <th class="sortable" data-column-type="duration">Duration</th>
+          <th>Links</th>
+        </tr>
+      </thead>
+    </table>
+  <footer>
+    <div id="data-container" data-jsonblob="{&#34;environment&#34;: {&#34;Python&#34;: &#34;3.14.11&#34;, &#34;Platform&#34;: &#34;Windows-11-10.0.26300-SP0&#34;, &#34;Packages&#34;: {&#34;pytest&#34;: &#34;9.2.0&#34;, &#34;pluggy&#34;: &#34;1.7.0&#34;}, &#34;Plugins&#34;: {&#34;anyio&#34;: &#34;4.16.0&#34;, &#34;platformdirs&#34;: &#34;4.16.0&#34;, &#34;asyncio&#34;: &#34;1.5.0&#34;, &#34;cov&#34;: &#34;7.1.0&#34;, &#34;html&#34;: &#34;4.2.0&#34;, &#34;metadata&#34;: &#34;3.1.1&#34;}}, &#34;tests&#34;: {&#34;tests/unit/test_reservation_rules.py::test_domain_exceptions_define_stable_codes_and_statuses&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/unit/test_reservation_rules.py::test_domain_exceptions_define_stable_codes_and_statuses&#34;, &#34;duration&#34;: &#34;45 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/unit/test_reservation_rules.py::test_domain_exceptions_define_stable_codes_and_statuses&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;45 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;tests/unit/test_reservation_rules.py::test_terminal_reservation_statuses&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/unit/test_reservation_rules.py::test_terminal_reservation_statuses&#34;, &#34;duration&#34;: &#34;2 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/unit/test_reservation_rules.py::test_terminal_reservation_statuses&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;2 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;tests/unit/test_reservation_rules.py::test_is_retryable_db_error[40P01-True]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/unit/test_reservation_rules.py::test_is_retryable_db_error[40P01-True]&#34;, &#34;duration&#34;: &#34;2 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/unit/test_reservation_rules.py::test_is_retryable_db_error[40P01-True]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;2 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;tests/unit/test_reservation_rules.py::test_is_retryable_db_error[40001-True]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/unit/test_reservation_rules.py::test_is_retryable_db_error[40001-True]&#34;, &#34;duration&#34;: &#34;2 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/unit/test_reservation_rules.py::test_is_retryable_db_error[40001-True]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;2 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;tests/unit/test_reservation_rules.py::test_is_retryable_db_error[23505-False]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/unit/test_reservation_rules.py::test_is_retryable_db_error[23505-False]&#34;, &#34;duration&#34;: &#34;2 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/unit/test_reservation_rules.py::test_is_retryable_db_error[23505-False]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;2 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;tests/unit/test_reservation_rules.py::test_is_retryable_db_error[08006-False]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/unit/test_reservation_rules.py::test_is_retryable_db_error[08006-False]&#34;, &#34;duration&#34;: &#34;3 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/unit/test_reservation_rules.py::test_is_retryable_db_error[08006-False]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;3 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;tests/unit/test_reservation_rules.py::test_is_retryable_db_error[None-False]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/unit/test_reservation_rules.py::test_is_retryable_db_error[None-False]&#34;, &#34;duration&#34;: &#34;2 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/unit/test_reservation_rules.py::test_is_retryable_db_error[None-False]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;2 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;tests/unit/test_translator.py::test_catalog_key_parity_across_all_languages&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/unit/test_translator.py::test_catalog_key_parity_across_all_languages&#34;, &#34;duration&#34;: &#34;2 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/unit/test_translator.py::test_catalog_key_parity_across_all_languages&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;2 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;tests/unit/test_translator.py::test_negotiate_language[None-en]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/unit/test_translator.py::test_negotiate_language[None-en]&#34;, &#34;duration&#34;: &#34;2 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/unit/test_translator.py::test_negotiate_language[None-en]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;2 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;tests/unit/test_translator.py::test_negotiate_language[-en]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/unit/test_translator.py::test_negotiate_language[-en]&#34;, &#34;duration&#34;: &#34;2 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/unit/test_translator.py::test_negotiate_language[-en]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;2 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;tests/unit/test_translator.py::test_negotiate_language[en-en]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/unit/test_translator.py::test_negotiate_language[en-en]&#34;, &#34;duration&#34;: &#34;2 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/unit/test_translator.py::test_negotiate_language[en-en]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;2 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;tests/unit/test_translator.py::test_negotiate_language[hi-hi]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/unit/test_translator.py::test_negotiate_language[hi-hi]&#34;, &#34;duration&#34;: &#34;1 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/unit/test_translator.py::test_negotiate_language[hi-hi]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;1 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;tests/unit/test_translator.py::test_negotiate_language[gu-gu]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/unit/test_translator.py::test_negotiate_language[gu-gu]&#34;, &#34;duration&#34;: &#34;1 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/unit/test_translator.py::test_negotiate_language[gu-gu]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;1 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;tests/unit/test_translator.py::test_negotiate_language[en-US-en]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/unit/test_translator.py::test_negotiate_language[en-US-en]&#34;, &#34;duration&#34;: &#34;1 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/unit/test_translator.py::test_negotiate_language[en-US-en]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;1 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;tests/unit/test_translator.py::test_negotiate_language[hi-IN-hi]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/unit/test_translator.py::test_negotiate_language[hi-IN-hi]&#34;, &#34;duration&#34;: &#34;1 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/unit/test_translator.py::test_negotiate_language[hi-IN-hi]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;1 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;tests/unit/test_translator.py::test_negotiate_language[gu-IN-gu]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/unit/test_translator.py::test_negotiate_language[gu-IN-gu]&#34;, &#34;duration&#34;: &#34;1 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/unit/test_translator.py::test_negotiate_language[gu-IN-gu]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;1 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;tests/unit/test_translator.py::test_negotiate_language[fr-FR-en]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/unit/test_translator.py::test_negotiate_language[fr-FR-en]&#34;, &#34;duration&#34;: &#34;1 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/unit/test_translator.py::test_negotiate_language[fr-FR-en]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;1 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;tests/unit/test_translator.py::test_negotiate_language[de, fr;q=0.8, gu-IN;q=0.6-gu]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/unit/test_translator.py::test_negotiate_language[de, fr;q=0.8, gu-IN;q=0.6-gu]&#34;, &#34;duration&#34;: &#34;1 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/unit/test_translator.py::test_negotiate_language[de, fr;q=0.8, gu-IN;q=0.6-gu]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;1 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;tests/unit/test_translator.py::test_negotiate_language[hi;q=0.4, gu;q=0.9, en;q=0.5-gu]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/unit/test_translator.py::test_negotiate_language[hi;q=0.4, gu;q=0.9, en;q=0.5-gu]&#34;, &#34;duration&#34;: &#34;1 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/unit/test_translator.py::test_negotiate_language[hi;q=0.4, gu;q=0.9, en;q=0.5-gu]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;1 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;tests/unit/test_translator.py::test_negotiate_language[hi;q=0, en;q=0.5-en]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/unit/test_translator.py::test_negotiate_language[hi;q=0, en;q=0.5-en]&#34;, &#34;duration&#34;: &#34;1 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/unit/test_translator.py::test_negotiate_language[hi;q=0, en;q=0.5-en]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;1 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;tests/unit/test_translator.py::test_negotiate_language[*-en]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/unit/test_translator.py::test_negotiate_language[*-en]&#34;, &#34;duration&#34;: &#34;1 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/unit/test_translator.py::test_negotiate_language[*-en]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;1 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;tests/unit/test_translator.py::test_negotiate_language[es;q=invalid, hi;q=0.7-hi]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/unit/test_translator.py::test_negotiate_language[es;q=invalid, hi;q=0.7-hi]&#34;, &#34;duration&#34;: &#34;1 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/unit/test_translator.py::test_negotiate_language[es;q=invalid, hi;q=0.7-hi]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;1 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;tests/unit/test_translator.py::test_negotiate_language[jp;q=1.5, gu;q=0.6-gu]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/unit/test_translator.py::test_negotiate_language[jp;q=1.5, gu;q=0.6-gu]&#34;, &#34;duration&#34;: &#34;1 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/unit/test_translator.py::test_negotiate_language[jp;q=1.5, gu;q=0.6-gu]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;1 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;tests/unit/test_translator.py::test_translate_supports_all_three_languages&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/unit/test_translator.py::test_translate_supports_all_three_languages&#34;, &#34;duration&#34;: &#34;1 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/unit/test_translator.py::test_translate_supports_all_three_languages&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;1 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;tests/unit/test_translator.py::test_translate_interpolates_dynamic_parameters&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/unit/test_translator.py::test_translate_interpolates_dynamic_parameters&#34;, &#34;duration&#34;: &#34;1 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/unit/test_translator.py::test_translate_interpolates_dynamic_parameters&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;1 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;tests/unit/test_translator.py::test_translate_leaves_missing_placeholder_intact&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/unit/test_translator.py::test_translate_leaves_missing_placeholder_intact&#34;, &#34;duration&#34;: &#34;1 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/unit/test_translator.py::test_translate_leaves_missing_placeholder_intact&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;1 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;tests/unit/test_translator.py::test_translate_falls_back_to_english_and_key_for_missing_entries&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/unit/test_translator.py::test_translate_falls_back_to_english_and_key_for_missing_entries&#34;, &#34;duration&#34;: &#34;22 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/unit/test_translator.py::test_translate_falls_back_to_english_and_key_for_missing_entries&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;22 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;tests/unit/test_translator.py::test_translator_raises_for_missing_catalog_file&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/unit/test_translator.py::test_translator_raises_for_missing_catalog_file&#34;, &#34;duration&#34;: &#34;5 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/unit/test_translator.py::test_translator_raises_for_missing_catalog_file&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;5 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;tests/unit/test_translator.py::test_translator_rejects_non_object_catalog&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/unit/test_translator.py::test_translator_rejects_non_object_catalog&#34;, &#34;duration&#34;: &#34;11 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/unit/test_translator.py::test_translator_rejects_non_object_catalog&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;11 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;tests/unit/test_translator.py::test_locales_directory_uses_utf8&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/unit/test_translator.py::test_locales_directory_uses_utf8&#34;, &#34;duration&#34;: &#34;4 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/unit/test_translator.py::test_locales_directory_uses_utf8&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;4 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;tests/unit/test_validation.py::test_inventory_create_rejects_negative_stock&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/unit/test_validation.py::test_inventory_create_rejects_negative_stock&#34;, &#34;duration&#34;: &#34;2 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/unit/test_validation.py::test_inventory_create_rejects_negative_stock&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;2 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;tests/unit/test_validation.py::test_inventory_create_strips_blank_fields&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/unit/test_validation.py::test_inventory_create_strips_blank_fields&#34;, &#34;duration&#34;: &#34;2 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/unit/test_validation.py::test_inventory_create_strips_blank_fields&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;2 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;tests/unit/test_validation.py::test_inventory_update_rejects_blank_name&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/unit/test_validation.py::test_inventory_update_rejects_blank_name&#34;, &#34;duration&#34;: &#34;2 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/unit/test_validation.py::test_inventory_update_rejects_blank_name&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;2 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;tests/unit/test_validation.py::test_stock_adjustment_requires_exactly_one_mode&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/unit/test_validation.py::test_stock_adjustment_requires_exactly_one_mode&#34;, &#34;duration&#34;: &#34;2 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/unit/test_validation.py::test_stock_adjustment_requires_exactly_one_mode&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;2 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;tests/unit/test_validation.py::test_order_create_strips_and_validates&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/unit/test_validation.py::test_order_create_strips_and_validates&#34;, &#34;duration&#34;: &#34;1 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/unit/test_validation.py::test_order_create_strips_and_validates&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;1 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;tests/unit/test_validation.py::test_reservation_create_rejects_non_positive_quantity[0]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/unit/test_validation.py::test_reservation_create_rejects_non_positive_quantity[0]&#34;, &#34;duration&#34;: &#34;1 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/unit/test_validation.py::test_reservation_create_rejects_non_positive_quantity[0]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;1 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;tests/unit/test_validation.py::test_reservation_create_rejects_non_positive_quantity[-1]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/unit/test_validation.py::test_reservation_create_rejects_non_positive_quantity[-1]&#34;, &#34;duration&#34;: &#34;1 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/unit/test_validation.py::test_reservation_create_rejects_non_positive_quantity[-1]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;1 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;tests/unit/test_validation.py::test_reservation_create_rejects_non_positive_quantity[-100]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/unit/test_validation.py::test_reservation_create_rejects_non_positive_quantity[-100]&#34;, &#34;duration&#34;: &#34;1 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/unit/test_validation.py::test_reservation_create_rejects_non_positive_quantity[-100]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;1 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;tests/unit/test_validation.py::test_compute_request_hash_is_deterministic_and_payload_sensitive&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/unit/test_validation.py::test_compute_request_hash_is_deterministic_and_payload_sensitive&#34;, &#34;duration&#34;: &#34;1 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/unit/test_validation.py::test_compute_request_hash_is_deterministic_and_payload_sensitive&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;1 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;tests/unit/test_validation.py::test_datetime_utils_produce_aware_utc&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/unit/test_validation.py::test_datetime_utils_produce_aware_utc&#34;, &#34;duration&#34;: &#34;1 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/unit/test_validation.py::test_datetime_utils_produce_aware_utc&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;1 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;tests/unit/test_validation.py::test_settings_validates_log_level_and_languages&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/unit/test_validation.py::test_settings_validates_log_level_and_languages&#34;, &#34;duration&#34;: &#34;4 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/unit/test_validation.py::test_settings_validates_log_level_and_languages&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;4 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;tests/security/regression/test_lex_001.py::test_unauthenticated_requests_denied_on_all_business_endpoints&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/security/regression/test_lex_001.py::test_unauthenticated_requests_denied_on_all_business_endpoints&#34;, &#34;duration&#34;: &#34;482 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/security/regression/test_lex_001.py::test_unauthenticated_requests_denied_on_all_business_endpoints&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;482 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;----------------------------- Captured stdout call -----------------------------\n{&amp;quot;timestamp&amp;quot;: &amp;quot;2026-12-24T06:23:59.203412Z&amp;quot;, &amp;quot;level&amp;quot;: &amp;quot;WARNING&amp;quot;, &amp;quot;logger&amp;quot;: &amp;quot;app.core.error_handlers&amp;quot;, &amp;quot;message&amp;quot;: &amp;quot;Domain exception handled&amp;quot;, &amp;quot;request_id&amp;quot;: &amp;quot;3001996c-d41c-498b-9fdf-2697d488f664&amp;quot;, &amp;quot;operation&amp;quot;: &amp;quot;/api/v1/inventory&amp;quot;, &amp;quot;outcome&amp;quot;: &amp;quot;rejected&amp;quot;, &amp;quot;error_code&amp;quot;: &amp;quot;AUTHENTICATION_REQUIRED&amp;quot;}\n{&amp;quot;timestamp&amp;quot;: &amp;quot;2026-12-24T06:23:59.207969Z&amp;quot;, &amp;quot;level&amp;quot;: &amp;quot;INFO&amp;quot;, &amp;quot;logger&amp;quot;: &amp;quot;httpx&amp;quot;, &amp;quot;message&amp;quot;: &amp;quot;HTTP Request: GET http://testserver/api/v1/inventory \\&amp;quot;HTTP/1.1 401 Unauthorized\\&amp;quot;&amp;quot;, &amp;quot;request_id&amp;quot;: null}\n{&amp;quot;timestamp&amp;quot;: &amp;quot;2026-12-24T06:23:59.217867Z&amp;quot;, &amp;quot;level&amp;quot;: &amp;quot;WARNING&amp;quot;, &amp;quot;logger&amp;quot;: &amp;quot;app.core.error_handlers&amp;quot;, &amp;quot;message&amp;quot;: &amp;quot;Domain exception handled&amp;quot;, &amp;quot;request_id&amp;quot;: &amp;quot;47e596c0-834e-4480-b0c6-9377eec37a19&amp;quot;, &amp;quot;operation&amp;quot;: &amp;quot;/api/v1/inventory&amp;quot;, &amp;quot;outcome&amp;quot;: &amp;quot;rejected&amp;quot;, &amp;quot;error_code&amp;quot;: &amp;quot;AUTHENTICATION_REQUIRED&amp;quot;}\n{&amp;quot;timestamp&amp;quot;: &amp;quot;2026-12-24T06:23:59.220590Z&amp;quot;, &amp;quot;level&amp;quot;: &amp;quot;INFO&amp;quot;, &amp;quot;logger&amp;quot;: &amp;quot;httpx&amp;quot;, &amp;quot;message&amp;quot;: &amp;quot;HTTP Request: POST http://testserver/api/v1/inventory \\&amp;quot;HTTP/1.1 401 Unauthorized\\&amp;quot;&amp;quot;, &amp;quot;request_id&amp;quot;: null}\n{&amp;quot;timestamp&amp;quot;: &amp;quot;2026-12-24T06:23:59.229646Z&amp;quot;, &amp;quot;level&amp;quot;: &amp;quot;WARNING&amp;quot;, &amp;quot;logger&amp;quot;: &amp;quot;app.core.error_handlers&amp;quot;, &amp;quot;message&amp;quot;: &amp;quot;Domain exception handled&amp;quot;, &amp;quot;request_id&amp;quot;: &amp;quot;2d98d7bb-1c12-4c15-82dc-698bd6da3cd4&amp;quot;, &amp;quot;operation&amp;quot;: &amp;quot;/api/v1/inventory/c5ad20f0-3b81-429d-abc2-6f2f351133fa&amp;quot;, &amp;quot;outcome&amp;quot;: &amp;quot;rejected&amp;quot;, &amp;quot;error_code&amp;quot;: &amp;quot;AUTHENTICATION_REQUIRED&amp;quot;}\n{&amp;quot;timestamp&amp;quot;: &amp;quot;2026-12-24T06:23:59.230702Z&amp;quot;, &amp;quot;level&amp;quot;: &amp;quot;INFO&amp;quot;, &amp;quot;logger&amp;quot;: &amp;quot;httpx&amp;quot;, &amp;quot;message&amp;quot;: &amp;quot;HTTP Request: GET http://testserver/api/v1/inventory/c5ad20f0-3b81-429d-abc2-6f2f351133fa \\&amp;quot;HTTP/1.1 401 Unauthorized\\&amp;quot;&amp;quot;, &amp;quot;request_id&amp;quot;: null}\n{&amp;quot;timestamp&amp;quot;: &amp;quot;2026-12-24T06:23:59.240116Z&amp;quot;, &amp;quot;level&amp;quot;: &amp;quot;WARNING&amp;quot;, &amp;quot;logger&amp;quot;: &amp;quot;app.core.error_handlers&amp;quot;, &amp;quot;message&amp;quot;: &amp;quot;Domain exception handled&amp;quot;, &amp;quot;request_id&amp;quot;: &amp;quot;96ae29b4-00c7-478a-b5c6-878253cdb07b&amp;quot;, &amp;quot;operation&amp;quot;: &amp;quot;/api/v1/inventory/c5ad20f0-3b81-429d-abc2-6f2f351133fa/adjust-stock&amp;quot;, &amp;quot;outcome&amp;quot;: &amp;quot;rejected&amp;quot;, &amp;quot;error_code&amp;quot;: &amp;quot;AUTHENTICATION_REQUIRED&amp;quot;}\n{&amp;quot;timestamp&amp;quot;: &amp;quot;2026-12-24T06:23:59.242441Z&amp;quot;, &amp;quot;level&amp;quot;: &amp;quot;INFO&amp;quot;, &amp;quot;logger&amp;quot;: &amp;quot;httpx&amp;quot;, &amp;quot;message&amp;quot;: &amp;quot;HTTP Request: POST http://testserver/api/v1/inventory/c5ad20f0-3b81-429d-abc2-6f2f351133fa/adjust-stock \\&amp;quot;HTTP/1.1 401 Unauthorized\\&amp;quot;&amp;quot;, &amp;quot;request_id&amp;quot;: null}\n{&amp;quot;timestamp&amp;quot;: &amp;quot;2026-12-24T06:23:59.275924Z&amp;quot;, &amp;quot;level&amp;quot;: &amp;quot;WARNING&amp;quot;, &amp;quot;logger&amp;quot;: &amp;quot;app.core.error_handlers&amp;quot;, &amp;quot;message&amp;quot;: &amp;quot;Domain exception handled&amp;quot;, &amp;quot;request_id&amp;quot;: &amp;quot;4c9237dc-63db-4137-aadf-ee32a752159b&amp;quot;, &amp;quot;operation&amp;quot;: &amp;quot;/api/v1/orders&amp;quot;, &amp;quot;outcome&amp;quot;: &amp;quot;rejected&amp;quot;, &amp;quot;error_code&amp;quot;: &amp;quot;AUTHENTICATION_REQUIRED&amp;quot;}\n{&amp;quot;timestamp&amp;quot;: &amp;quot;2026-12-24T06:23:59.278381Z&amp;quot;, &amp;quot;level&amp;quot;: &amp;quot;INFO&amp;quot;, &amp;quot;logger&amp;quot;: &amp;quot;httpx&amp;quot;, &amp;quot;message&amp;quot;: &amp;quot;HTTP Request: GET http://testserver/api/v1/orders \\&amp;quot;HTTP/1.1 401 Unauthorized\\&amp;quot;&amp;quot;, &amp;quot;request_id&amp;quot;: null}\n{&amp;quot;timestamp&amp;quot;: &amp;quot;2026-12-24T06:23:59.295675Z&amp;quot;, &amp;quot;level&amp;quot;: &amp;quot;WARNING&amp;quot;, &amp;quot;logger&amp;quot;: &amp;quot;app.core.error_handlers&amp;quot;, &amp;quot;message&amp;quot;: &amp;quot;Domain exception handled&amp;quot;, &amp;quot;request_id&amp;quot;: &amp;quot;9990fe78-fb7c-4253-a983-b704e6213b81&amp;quot;, &amp;quot;operation&amp;quot;: &amp;quot;/api/v1/orders&amp;quot;, &amp;quot;outcome&amp;quot;: &amp;quot;rejected&amp;quot;, &amp;quot;error_code&amp;quot;: &amp;quot;AUTHENTICATION_REQUIRED&amp;quot;}\n{&amp;quot;timestamp&amp;quot;: &amp;quot;2026-12-24T06:23:59.297409Z&amp;quot;, &amp;quot;level&amp;quot;: &amp;quot;INFO&amp;quot;, &amp;quot;logger&amp;quot;: &amp;quot;httpx&amp;quot;, &amp;quot;message&amp;quot;: &amp;quot;HTTP Request: POST http://testserver/api/v1/orders \\&amp;quot;HTTP/1.1 401 Unauthorized\\&amp;quot;&amp;quot;, &amp;quot;request_id&amp;quot;: null}\n{&amp;quot;timestamp&amp;quot;: &amp;quot;2026-12-24T06:23:59.323942Z&amp;quot;, &amp;quot;level&amp;quot;: &amp;quot;WARNING&amp;quot;, &amp;quot;logger&amp;quot;: &amp;quot;app.core.error_handlers&amp;quot;, &amp;quot;message&amp;quot;: &amp;quot;Domain exception handled&amp;quot;, &amp;quot;request_id&amp;quot;: &amp;quot;d2d0afb6-1286-4068-b7b2-ba4be3e4d0ac&amp;quot;, &amp;quot;operation&amp;quot;: &amp;quot;/api/v1/reservations&amp;quot;, &amp;quot;outcome&amp;quot;: &amp;quot;rejected&amp;quot;, &amp;quot;error_code&amp;quot;: &amp;quot;AUTHENTICATION_REQUIRED&amp;quot;}\n{&amp;quot;timestamp&amp;quot;: &amp;quot;2026-12-24T06:23:59.324981Z&amp;quot;, &amp;quot;level&amp;quot;: &amp;quot;INFO&amp;quot;, &amp;quot;logger&amp;quot;: &amp;quot;httpx&amp;quot;, &amp;quot;message&amp;quot;: &amp;quot;HTTP Request: GET http://testserver/api/v1/reservations \\&amp;quot;HTTP/1.1 401 Unauthorized\\&amp;quot;&amp;quot;, &amp;quot;request_id&amp;quot;: null}\n{&amp;quot;timestamp&amp;quot;: &amp;quot;2026-12-24T06:23:59.333085Z&amp;quot;, &amp;quot;level&amp;quot;: &amp;quot;WARNING&amp;quot;, &amp;quot;logger&amp;quot;: &amp;quot;app.core.error_handlers&amp;quot;, &amp;quot;message&amp;quot;: &amp;quot;Domain exception handled&amp;quot;, &amp;quot;request_id&amp;quot;: &amp;quot;d8b9f16f-142a-4c2f-b8e9-e49f623acd26&amp;quot;, &amp;quot;operation&amp;quot;: &amp;quot;/api/v1/reservations&amp;quot;, &amp;quot;outcome&amp;quot;: &amp;quot;rejected&amp;quot;, &amp;quot;error_code&amp;quot;: &amp;quot;AUTHENTICATION_REQUIRED&amp;quot;}\n{&amp;quot;timestamp&amp;quot;: &amp;quot;2026-12-24T06:23:59.334090Z&amp;quot;, &amp;quot;level&amp;quot;: &amp;quot;INFO&amp;quot;, &amp;quot;logger&amp;quot;: &amp;quot;httpx&amp;quot;, &amp;quot;message&amp;quot;: &amp;quot;HTTP Request: POST http://testserver/api/v1/reservations \\&amp;quot;HTTP/1.1 401 Unauthorized\\&amp;quot;&amp;quot;, &amp;quot;request_id&amp;quot;: null}\n{&amp;quot;timestamp&amp;quot;: &amp;quot;2026-12-24T06:23:59.344782Z&amp;quot;, &amp;quot;level&amp;quot;: &amp;quot;WARNING&amp;quot;, &amp;quot;logger&amp;quot;: &amp;quot;app.core.error_handlers&amp;quot;, &amp;quot;message&amp;quot;: &amp;quot;Domain exception handled&amp;quot;, &amp;quot;request_id&amp;quot;: &amp;quot;103b82f8-294f-4676-97da-7c7b879d3c70&amp;quot;, &amp;quot;operation&amp;quot;: &amp;quot;/api/v1/users&amp;quot;, &amp;quot;outcome&amp;quot;: &amp;quot;rejected&amp;quot;, &amp;quot;error_code&amp;quot;: &amp;quot;AUTHENTICATION_REQUIRED&amp;quot;}\n{&amp;quot;timestamp&amp;quot;: &amp;quot;2026-12-24T06:23:59.345850Z&amp;quot;, &amp;quot;level&amp;quot;: &amp;quot;INFO&amp;quot;, &amp;quot;logger&amp;quot;: &amp;quot;httpx&amp;quot;, &amp;quot;message&amp;quot;: &amp;quot;HTTP Request: GET http://testserver/api/v1/users \\&amp;quot;HTTP/1.1 401 Unauthorized\\&amp;quot;&amp;quot;, &amp;quot;request_id&amp;quot;: null}\n{&amp;quot;timestamp&amp;quot;: &amp;quot;2026-12-24T06:23:59.361993Z&amp;quot;, &amp;quot;level&amp;quot;: &amp;quot;WARNING&amp;quot;, &amp;quot;logger&amp;quot;: &amp;quot;app.core.error_handlers&amp;quot;, &amp;quot;message&amp;quot;: &amp;quot;Domain exception handled&amp;quot;, &amp;quot;request_id&amp;quot;: &amp;quot;297ab905-fa6c-43d9-a055-2bbfeea37d07&amp;quot;, &amp;quot;operation&amp;quot;: &amp;quot;/api/v1/audit-logs&amp;quot;, &amp;quot;outcome&amp;quot;: &amp;quot;rejected&amp;quot;, &amp;quot;error_code&amp;quot;: &amp;quot;AUTHENTICATION_REQUIRED&amp;quot;}\n{&amp;quot;timestamp&amp;quot;: &amp;quot;2026-12-24T06:23:59.363723Z&amp;quot;, &amp;quot;level&amp;quot;: &amp;quot;INFO&amp;quot;, &amp;quot;logger&amp;quot;: &amp;quot;httpx&amp;quot;, &amp;quot;message&amp;quot;: &amp;quot;HTTP Request: GET http://testserver/api/v1/audit-logs \\&amp;quot;HTTP/1.1 401 Unauthorized\\&amp;quot;&amp;quot;, &amp;quot;request_id&amp;quot;: null}\n{&amp;quot;timestamp&amp;quot;: &amp;quot;2026-12-24T06:23:59.375940Z&amp;quot;, &amp;quot;level&amp;quot;: &amp;quot;WARNING&amp;quot;, &amp;quot;logger&amp;quot;: &amp;quot;app.core.error_handlers&amp;quot;, &amp;quot;message&amp;quot;: &amp;quot;Domain exception handled&amp;quot;, &amp;quot;request_id&amp;quot;: &amp;quot;fc90e24c-0fb8-4a33-9172-5c56c14d11d3&amp;quot;, &amp;quot;operation&amp;quot;: &amp;quot;/api/v1/auth/me&amp;quot;, &amp;quot;outcome&amp;quot;: &amp;quot;rejected&amp;quot;, &amp;quot;error_code&amp;quot;: &amp;quot;AUTHENTICATION_REQUIRED&amp;quot;}\n{&amp;quot;timestamp&amp;quot;: &amp;quot;2026-12-24T06:23:59.377306Z&amp;quot;, &amp;quot;level&amp;quot;: &amp;quot;INFO&amp;quot;, &amp;quot;logger&amp;quot;: &amp;quot;httpx&amp;quot;, &amp;quot;message&amp;quot;: &amp;quot;HTTP Request: GET http://testserver/api/v1/auth/me \\&amp;quot;HTTP/1.1 401 Unauthorized\\&amp;quot;&amp;quot;, &amp;quot;request_id&amp;quot;: null}\n\n------------------------------ Captured log call -------------------------------\nWARNING  app.core.error_handlers:error_handlers.py:61 Domain exception handled\nINFO     httpx:_client.py:1025 HTTP Request: GET http://testserver/api/v1/inventory &amp;quot;HTTP/1.1 401 Unauthorized&amp;quot;\nWARNING  app.core.error_handlers:error_handlers.py:61 Domain exception handled\nINFO     httpx:_client.py:1025 HTTP Request: POST http://testserver/api/v1/inventory &amp;quot;HTTP/1.1 401 Unauthorized&amp;quot;\nWARNING  app.core.error_handlers:error_handlers.py:61 Domain exception handled\nINFO     httpx:_client.py:1025 HTTP Request: GET http://testserver/api/v1/inventory/c5ad20f0-3b81-429d-abc2-6f2f351133fa &amp;quot;HTTP/1.1 401 Unauthorized&amp;quot;\nWARNING  app.core.error_handlers:error_handlers.py:61 Domain exception handled\nINFO     httpx:_client.py:1025 HTTP Request: POST http://testserver/api/v1/inventory/c5ad20f0-3b81-429d-abc2-6f2f351133fa/adjust-stock &amp;quot;HTTP/1.1 401 Unauthorized&amp;quot;\nWARNING  app.core.error_handlers:error_handlers.py:61 Domain exception handled\nINFO     httpx:_client.py:1025 HTTP Request: GET http://testserver/api/v1/orders &amp;quot;HTTP/1.1 401 Unauthorized&amp;quot;\nWARNING  app.core.error_handlers:error_handlers.py:61 Domain exception handled\nINFO     httpx:_client.py:1025 HTTP Request: POST http://testserver/api/v1/orders &amp;quot;HTTP/1.1 401 Unauthorized&amp;quot;\nWARNING  app.core.error_handlers:error_handlers.py:61 Domain exception handled\nINFO     httpx:_client.py:1025 HTTP Request: GET http://testserver/api/v1/reservations &amp;quot;HTTP/1.1 401 Unauthorized&amp;quot;\nWARNING  app.core.error_handlers:error_handlers.py:61 Domain exception handled\nINFO     httpx:_client.py:1025 HTTP Request: POST http://testserver/api/v1/reservations &amp;quot;HTTP/1.1 401 Unauthorized&amp;quot;\nWARNING  app.core.error_handlers:error_handlers.py:61 Domain exception handled\nINFO     httpx:_client.py:1025 HTTP Request: GET http://testserver/api/v1/users &amp;quot;HTTP/1.1 401 Unauthorized&amp;quot;\nWARNING  app.core.error_handlers:error_handlers.py:61 Domain exception handled\nINFO     httpx:_client.py:1025 HTTP Request: GET http://testserver/api/v1/audit-logs &amp;quot;HTTP/1.1 401 Unauthorized&amp;quot;\nWARNING  app.core.error_handlers:error_handlers.py:61 Domain exception handled\nINFO     httpx:_client.py:1025 HTTP Request: GET http://testserver/api/v1/auth/me &amp;quot;HTTP/1.1 401 Unauthorized&amp;quot;\n\n&#34;}], &#34;tests/security/regression/test_lex_001.py::test_rbac_blocks_low_privilege_users_from_admin_and_stock_mutations&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/security/regression/test_lex_001.py::test_rbac_blocks_low_privilege_users_from_admin_and_stock_mutations&#34;, &#34;duration&#34;: &#34;352 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/security/regression/test_lex_001.py::test_rbac_blocks_low_privilege_users_from_admin_and_stock_mutations&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;352 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;----------------------------- Captured stdout call -----------------------------\n{&amp;quot;timestamp&amp;quot;: &amp;quot;2026-12-24T06:23:59.678087Z&amp;quot;, &amp;quot;level&amp;quot;: &amp;quot;INFO&amp;quot;, &amp;quot;logger&amp;quot;: &amp;quot;httpx&amp;quot;, &amp;quot;message&amp;quot;: &amp;quot;HTTP Request: GET http://testserver/api/v1/inventory \\&amp;quot;HTTP/1.1 200 OK\\&amp;quot;&amp;quot;, &amp;quot;request_id&amp;quot;: null}\n{&amp;quot;timestamp&amp;quot;: &amp;quot;2026-12-24T06:23:59.689540Z&amp;quot;, &amp;quot;level&amp;quot;: &amp;quot;INFO&amp;quot;, &amp;quot;logger&amp;quot;: &amp;quot;app.services.audit_service&amp;quot;, &amp;quot;message&amp;quot;: &amp;quot;Security audit event&amp;quot;, &amp;quot;request_id&amp;quot;: &amp;quot;aa5fec8f-8c46-44f7-bf0a-b66299549db8&amp;quot;, &amp;quot;operation&amp;quot;: &amp;quot;authz.denied.inventory:adjust_stock&amp;quot;, &amp;quot;actor_id&amp;quot;: &amp;quot;47ac3e8d-c08b-48da-b3e7-ff3791cec1de&amp;quot;, &amp;quot;actor_role&amp;quot;: &amp;quot;LAWYER&amp;quot;, &amp;quot;resource_type&amp;quot;: &amp;quot;inventory&amp;quot;, &amp;quot;outcome&amp;quot;: &amp;quot;denied&amp;quot;}\n{&amp;quot;timestamp&amp;quot;: &amp;quot;2026-12-24T06:23:59.690475Z&amp;quot;, &amp;quot;level&amp;quot;: &amp;quot;WARNING&amp;quot;, &amp;quot;logger&amp;quot;: &amp;quot;app.core.error_handlers&amp;quot;, &amp;quot;message&amp;quot;: &amp;quot;Domain exception handled&amp;quot;, &amp;quot;request_id&amp;quot;: &amp;quot;aa5fec8f-8c46-44f7-bf0a-b66299549db8&amp;quot;, &amp;quot;operation&amp;quot;: &amp;quot;/api/v1/inventory/3dd10517-a145-452f-9d2e-99cf91a7548b/adjust-stock&amp;quot;, &amp;quot;outcome&amp;quot;: &amp;quot;rejected&amp;quot;, &amp;quot;error_code&amp;quot;: &amp;quot;PERMISSION_DENIED&amp;quot;}\n{&amp;quot;timestamp&amp;quot;: &amp;quot;2026-12-24T06:23:59.691484Z&amp;quot;, &amp;quot;level&amp;quot;: &amp;quot;INFO&amp;quot;, &amp;quot;logger&amp;quot;: &amp;quot;httpx&amp;quot;, &amp;quot;message&amp;quot;: &amp;quot;HTTP Request: POST http://testserver/api/v1/inventory/3dd10517-a145-452f-9d2e-99cf91a7548b/adjust-stock \\&amp;quot;HTTP/1.1 403 Forbidden\\&amp;quot;&amp;quot;, &amp;quot;request_id&amp;quot;: null}\n{&amp;quot;timestamp&amp;quot;: &amp;quot;2026-12-24T06:23:59.700576Z&amp;quot;, &amp;quot;level&amp;quot;: &amp;quot;INFO&amp;quot;, &amp;quot;logger&amp;quot;: &amp;quot;app.services.audit_service&amp;quot;, &amp;quot;message&amp;quot;: &amp;quot;Security audit event&amp;quot;, &amp;quot;request_id&amp;quot;: &amp;quot;bb97f1c9-2353-464a-867a-f6a8eb018b20&amp;quot;, &amp;quot;operation&amp;quot;: &amp;quot;authz.denied.users:read&amp;quot;, &amp;quot;actor_id&amp;quot;: &amp;quot;47ac3e8d-c08b-48da-b3e7-ff3791cec1de&amp;quot;, &amp;quot;actor_role&amp;quot;: &amp;quot;LAWYER&amp;quot;, &amp;quot;resource_type&amp;quot;: &amp;quot;user&amp;quot;, &amp;quot;outcome&amp;quot;: &amp;quot;denied&amp;quot;}\n{&amp;quot;timestamp&amp;quot;: &amp;quot;2026-12-24T06:23:59.701316Z&amp;quot;, &amp;quot;level&amp;quot;: &amp;quot;WARNING&amp;quot;, &amp;quot;logger&amp;quot;: &amp;quot;app.core.error_handlers&amp;quot;, &amp;quot;message&amp;quot;: &amp;quot;Domain exception handled&amp;quot;, &amp;quot;request_id&amp;quot;: &amp;quot;bb97f1c9-2353-464a-867a-f6a8eb018b20&amp;quot;, &amp;quot;operation&amp;quot;: &amp;quot;/api/v1/users&amp;quot;, &amp;quot;outcome&amp;quot;: &amp;quot;rejected&amp;quot;, &amp;quot;error_code&amp;quot;: &amp;quot;PERMISSION_DENIED&amp;quot;}\n{&amp;quot;timestamp&amp;quot;: &amp;quot;2026-12-24T06:23:59.702750Z&amp;quot;, &amp;quot;level&amp;quot;: &amp;quot;INFO&amp;quot;, &amp;quot;logger&amp;quot;: &amp;quot;httpx&amp;quot;, &amp;quot;message&amp;quot;: &amp;quot;HTTP Request: GET http://testserver/api/v1/users \\&amp;quot;HTTP/1.1 403 Forbidden\\&amp;quot;&amp;quot;, &amp;quot;request_id&amp;quot;: null}\n{&amp;quot;timestamp&amp;quot;: &amp;quot;2026-12-24T06:23:59.722478Z&amp;quot;, &amp;quot;level&amp;quot;: &amp;quot;INFO&amp;quot;, &amp;quot;logger&amp;quot;: &amp;quot;app.services.audit_service&amp;quot;, &amp;quot;message&amp;quot;: &amp;quot;Security audit event&amp;quot;, &amp;quot;request_id&amp;quot;: &amp;quot;64416567-c81e-4eae-890d-6b35c986837b&amp;quot;, &amp;quot;operation&amp;quot;: &amp;quot;authz.denied.audit:read&amp;quot;, &amp;quot;actor_id&amp;quot;: &amp;quot;47ac3e8d-c08b-48da-b3e7-ff3791cec1de&amp;quot;, &amp;quot;actor_role&amp;quot;: &amp;quot;LAWYER&amp;quot;, &amp;quot;resource_type&amp;quot;: &amp;quot;audit_log&amp;quot;, &amp;quot;outcome&amp;quot;: &amp;quot;denied&amp;quot;}\n{&amp;quot;timestamp&amp;quot;: &amp;quot;2026-12-24T06:23:59.724272Z&amp;quot;, &amp;quot;level&amp;quot;: &amp;quot;WARNING&amp;quot;, &amp;quot;logger&amp;quot;: &amp;quot;app.core.error_handlers&amp;quot;, &amp;quot;message&amp;quot;: &amp;quot;Domain exception handled&amp;quot;, &amp;quot;request_id&amp;quot;: &amp;quot;64416567-c81e-4eae-890d-6b35c986837b&amp;quot;, &amp;quot;operation&amp;quot;: &amp;quot;/api/v1/audit-logs&amp;quot;, &amp;quot;outcome&amp;quot;: &amp;quot;rejected&amp;quot;, &amp;quot;error_code&amp;quot;: &amp;quot;PERMISSION_DENIED&amp;quot;}\n{&amp;quot;timestamp&amp;quot;: &amp;quot;2026-12-24T06:23:59.725907Z&amp;quot;, &amp;quot;level&amp;quot;: &amp;quot;INFO&amp;quot;, &amp;quot;logger&amp;quot;: &amp;quot;httpx&amp;quot;, &amp;quot;message&amp;quot;: &amp;quot;HTTP Request: GET http://testserver/api/v1/audit-logs \\&amp;quot;HTTP/1.1 403 Forbidden\\&amp;quot;&amp;quot;, &amp;quot;request_id&amp;quot;: null}\n\n------------------------------ Captured log call -------------------------------\nINFO     httpx:_client.py:1025 HTTP Request: GET http://testserver/api/v1/inventory &amp;quot;HTTP/1.1 200 OK&amp;quot;\nINFO     app.services.audit_service:audit_service.py:67 Security audit event\nWARNING  app.core.error_handlers:error_handlers.py:61 Domain exception handled\nINFO     httpx:_client.py:1025 HTTP Request: POST http://testserver/api/v1/inventory/3dd10517-a145-452f-9d2e-99cf91a7548b/adjust-stock &amp;quot;HTTP/1.1 403 Forbidden&amp;quot;\nINFO     app.services.audit_service:audit_service.py:67 Security audit event\nWARNING  app.core.error_handlers:error_handlers.py:61 Domain exception handled\nINFO     httpx:_client.py:1025 HTTP Request: GET http://testserver/api/v1/users &amp;quot;HTTP/1.1 403 Forbidden&amp;quot;\nINFO     app.services.audit_service:audit_service.py:67 Security audit event\nWARNING  app.core.error_handlers:error_handlers.py:61 Domain exception handled\nINFO     httpx:_client.py:1025 HTTP Request: GET http://testserver/api/v1/audit-logs &amp;quot;HTTP/1.1 403 Forbidden&amp;quot;\n\n&#34;}], &#34;tests/security/regression/test_lex_001.py::test_expired_malformed_and_revoked_tokens_rejected&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/security/regression/test_lex_001.py::test_expired_malformed_and_revoked_tokens_rejected&#34;, &#34;duration&#34;: &#34;393 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/security/regression/test_lex_001.py::test_expired_malformed_and_revoked_tokens_rejected&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;393 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;----------------------------- Captured stdout call -----------------------------\n{&amp;quot;timestamp&amp;quot;: &amp;quot;2026-12-24T06:24:00.052519Z&amp;quot;, &amp;quot;level&amp;quot;: &amp;quot;WARNING&amp;quot;, &amp;quot;logger&amp;quot;: &amp;quot;app.core.error_handlers&amp;quot;, &amp;quot;message&amp;quot;: &amp;quot;Domain exception handled&amp;quot;, &amp;quot;request_id&amp;quot;: &amp;quot;c4fe3227-14f7-4c9a-9150-86eb47250a32&amp;quot;, &amp;quot;operation&amp;quot;: &amp;quot;/api/v1/auth/me&amp;quot;, &amp;quot;outcome&amp;quot;: &amp;quot;rejected&amp;quot;, &amp;quot;error_code&amp;quot;: &amp;quot;AUTHENTICATION_REQUIRED&amp;quot;}\n{&amp;quot;timestamp&amp;quot;: &amp;quot;2026-12-24T06:24:00.053940Z&amp;quot;, &amp;quot;level&amp;quot;: &amp;quot;INFO&amp;quot;, &amp;quot;logger&amp;quot;: &amp;quot;httpx&amp;quot;, &amp;quot;message&amp;quot;: &amp;quot;HTTP Request: GET http://testserver/api/v1/auth/me \\&amp;quot;HTTP/1.1 401 Unauthorized\\&amp;quot;&amp;quot;, &amp;quot;request_id&amp;quot;: null}\n{&amp;quot;timestamp&amp;quot;: &amp;quot;2026-12-24T06:24:00.063452Z&amp;quot;, &amp;quot;level&amp;quot;: &amp;quot;WARNING&amp;quot;, &amp;quot;logger&amp;quot;: &amp;quot;app.core.error_handlers&amp;quot;, &amp;quot;message&amp;quot;: &amp;quot;Domain exception handled&amp;quot;, &amp;quot;request_id&amp;quot;: &amp;quot;c0b7b1b1-00e9-4e82-8935-13252a1d052b&amp;quot;, &amp;quot;operation&amp;quot;: &amp;quot;/api/v1/auth/me&amp;quot;, &amp;quot;outcome&amp;quot;: &amp;quot;rejected&amp;quot;, &amp;quot;error_code&amp;quot;: &amp;quot;AUTHENTICATION_REQUIRED&amp;quot;}\n{&amp;quot;timestamp&amp;quot;: &amp;quot;2026-12-24T06:24:00.065191Z&amp;quot;, &amp;quot;level&amp;quot;: &amp;quot;INFO&amp;quot;, &amp;quot;logger&amp;quot;: &amp;quot;httpx&amp;quot;, &amp;quot;message&amp;quot;: &amp;quot;HTTP Request: GET http://testserver/api/v1/auth/me \\&amp;quot;HTTP/1.1 401 Unauthorized\\&amp;quot;&amp;quot;, &amp;quot;request_id&amp;quot;: null}\n{&amp;quot;timestamp&amp;quot;: &amp;quot;2026-12-24T06:24:00.083988Z&amp;quot;, &amp;quot;level&amp;quot;: &amp;quot;INFO&amp;quot;, &amp;quot;logger&amp;quot;: &amp;quot;httpx&amp;quot;, &amp;quot;message&amp;quot;: &amp;quot;HTTP Request: GET http://testserver/api/v1/auth/me \\&amp;quot;HTTP/1.1 200 OK\\&amp;quot;&amp;quot;, &amp;quot;request_id&amp;quot;: null}\n{&amp;quot;timestamp&amp;quot;: &amp;quot;2026-12-24T06:24:00.101819Z&amp;quot;, &amp;quot;level&amp;quot;: &amp;quot;INFO&amp;quot;, &amp;quot;logger&amp;quot;: &amp;quot;app.services.audit_service&amp;quot;, &amp;quot;message&amp;quot;: &amp;quot;Security audit event&amp;quot;, &amp;quot;request_id&amp;quot;: &amp;quot;87e37a7e-2cf9-42d9-8b5a-af1098b6697d&amp;quot;, &amp;quot;operation&amp;quot;: &amp;quot;auth.logout&amp;quot;, &amp;quot;actor_id&amp;quot;: &amp;quot;852d6156-d6ec-451c-bb00-7157d542f520&amp;quot;, &amp;quot;actor_role&amp;quot;: &amp;quot;ADMIN&amp;quot;, &amp;quot;resource_type&amp;quot;: &amp;quot;auth&amp;quot;, &amp;quot;resource_id&amp;quot;: &amp;quot;852d6156-d6ec-451c-bb00-7157d542f520&amp;quot;, &amp;quot;outcome&amp;quot;: &amp;quot;succeeded&amp;quot;}\n{&amp;quot;timestamp&amp;quot;: &amp;quot;2026-12-24T06:24:00.104723Z&amp;quot;, &amp;quot;level&amp;quot;: &amp;quot;INFO&amp;quot;, &amp;quot;logger&amp;quot;: &amp;quot;httpx&amp;quot;, &amp;quot;message&amp;quot;: &amp;quot;HTTP Request: POST http://testserver/api/v1/auth/logout \\&amp;quot;HTTP/1.1 200 OK\\&amp;quot;&amp;quot;, &amp;quot;request_id&amp;quot;: null}\n{&amp;quot;timestamp&amp;quot;: &amp;quot;2026-12-24T06:24:00.122156Z&amp;quot;, &amp;quot;level&amp;quot;: &amp;quot;WARNING&amp;quot;, &amp;quot;logger&amp;quot;: &amp;quot;app.core.error_handlers&amp;quot;, &amp;quot;message&amp;quot;: &amp;quot;Domain exception handled&amp;quot;, &amp;quot;request_id&amp;quot;: &amp;quot;a4fe52ee-5bf5-4f28-aced-b142489ab641&amp;quot;, &amp;quot;operation&amp;quot;: &amp;quot;/api/v1/auth/me&amp;quot;, &amp;quot;outcome&amp;quot;: &amp;quot;rejected&amp;quot;, &amp;quot;error_code&amp;quot;: &amp;quot;AUTHENTICATION_REQUIRED&amp;quot;}\n{&amp;quot;timestamp&amp;quot;: &amp;quot;2026-12-24T06:24:00.124224Z&amp;quot;, &amp;quot;level&amp;quot;: &amp;quot;INFO&amp;quot;, &amp;quot;logger&amp;quot;: &amp;quot;httpx&amp;quot;, &amp;quot;message&amp;quot;: &amp;quot;HTTP Request: GET http://testserver/api/v1/auth/me \\&amp;quot;HTTP/1.1 401 Unauthorized\\&amp;quot;&amp;quot;, &amp;quot;request_id&amp;quot;: null}\n\n------------------------------ Captured log call -------------------------------\nWARNING  app.core.error_handlers:error_handlers.py:61 Domain exception handled\nINFO     httpx:_client.py:1025 HTTP Request: GET http://testserver/api/v1/auth/me &amp;quot;HTTP/1.1 401 Unauthorized&amp;quot;\nWARNING  app.core.error_handlers:error_handlers.py:61 Domain exception handled\nINFO     httpx:_client.py:1025 HTTP Request: GET http://testserver/api/v1/auth/me &amp;quot;HTTP/1.1 401 Unauthorized&amp;quot;\nINFO     httpx:_client.py:1025 HTTP Request: GET http://testserver/api/v1/auth/me &amp;quot;HTTP/1.1 200 OK&amp;quot;\nINFO     app.services.audit_service:audit_service.py:67 Security audit event\nINFO     httpx:_client.py:1025 HTTP Request: POST http://testserver/api/v1/auth/logout &amp;quot;HTTP/1.1 200 OK&amp;quot;\nWARNING  app.core.error_handlers:error_handlers.py:61 Domain exception handled\nINFO     httpx:_client.py:1025 HTTP Request: GET http://testserver/api/v1/auth/me &amp;quot;HTTP/1.1 401 Unauthorized&amp;quot;\n\n&#34;}], &#34;tests/security/regression/test_lex_002.py::test_cross_user_order_and_reservation_access_blocked&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/security/regression/test_lex_002.py::test_cross_user_order_and_reservation_access_blocked&#34;, &#34;duration&#34;: &#34;636 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/security/regression/test_lex_002.py::test_cross_user_order_and_reservation_access_blocked&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;636 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;----------------------------- Captured stdout call -----------------------------\n{&amp;quot;timestamp&amp;quot;: &amp;quot;2026-12-24T06:24:00.513233Z&amp;quot;, &amp;quot;level&amp;quot;: &amp;quot;INFO&amp;quot;, &amp;quot;logger&amp;quot;: &amp;quot;app.services.order_service&amp;quot;, &amp;quot;message&amp;quot;: &amp;quot;Order created&amp;quot;, &amp;quot;request_id&amp;quot;: &amp;quot;6a5882da-fb1f-4ac4-9145-62e71f60ce8a&amp;quot;, &amp;quot;operation&amp;quot;: &amp;quot;create_order&amp;quot;, &amp;quot;actor_id&amp;quot;: &amp;quot;2ddaad78-3987-44c1-935d-b55a1964ceac&amp;quot;, &amp;quot;order_id&amp;quot;: &amp;quot;14888251-69bc-4683-8f7f-63edc59bd29e&amp;quot;, &amp;quot;outcome&amp;quot;: &amp;quot;created&amp;quot;}\n{&amp;quot;timestamp&amp;quot;: &amp;quot;2026-12-24T06:24:00.517297Z&amp;quot;, &amp;quot;level&amp;quot;: &amp;quot;INFO&amp;quot;, &amp;quot;logger&amp;quot;: &amp;quot;httpx&amp;quot;, &amp;quot;message&amp;quot;: &amp;quot;HTTP Request: POST http://testserver/api/v1/orders \\&amp;quot;HTTP/1.1 201 Created\\&amp;quot;&amp;quot;, &amp;quot;request_id&amp;quot;: null}\n{&amp;quot;timestamp&amp;quot;: &amp;quot;2026-12-24T06:24:00.547671Z&amp;quot;, &amp;quot;level&amp;quot;: &amp;quot;WARNING&amp;quot;, &amp;quot;logger&amp;quot;: &amp;quot;app.core.error_handlers&amp;quot;, &amp;quot;message&amp;quot;: &amp;quot;Domain exception handled&amp;quot;, &amp;quot;request_id&amp;quot;: &amp;quot;3425029e-9232-4c22-8172-49666fdea64f&amp;quot;, &amp;quot;operation&amp;quot;: &amp;quot;/api/v1/orders/14888251-69bc-4683-8f7f-63edc59bd29e&amp;quot;, &amp;quot;outcome&amp;quot;: &amp;quot;rejected&amp;quot;, &amp;quot;error_code&amp;quot;: &amp;quot;PERMISSION_DENIED&amp;quot;}\n{&amp;quot;timestamp&amp;quot;: &amp;quot;2026-12-24T06:24:00.550193Z&amp;quot;, &amp;quot;level&amp;quot;: &amp;quot;INFO&amp;quot;, &amp;quot;logger&amp;quot;: &amp;quot;httpx&amp;quot;, &amp;quot;message&amp;quot;: &amp;quot;HTTP Request: GET http://testserver/api/v1/orders/14888251-69bc-4683-8f7f-63edc59bd29e \\&amp;quot;HTTP/1.1 403 Forbidden\\&amp;quot;&amp;quot;, &amp;quot;request_id&amp;quot;: null}\n{&amp;quot;timestamp&amp;quot;: &amp;quot;2026-12-24T06:24:00.580549Z&amp;quot;, &amp;quot;level&amp;quot;: &amp;quot;INFO&amp;quot;, &amp;quot;logger&amp;quot;: &amp;quot;httpx&amp;quot;, &amp;quot;message&amp;quot;: &amp;quot;HTTP Request: GET http://testserver/api/v1/orders?employee_reference=EMP-LAW-001 \\&amp;quot;HTTP/1.1 200 OK\\&amp;quot;&amp;quot;, &amp;quot;request_id&amp;quot;: null}\n{&amp;quot;timestamp&amp;quot;: &amp;quot;2026-12-24T06:24:00.637108Z&amp;quot;, &amp;quot;level&amp;quot;: &amp;quot;INFO&amp;quot;, &amp;quot;logger&amp;quot;: &amp;quot;app.services.reservation_service&amp;quot;, &amp;quot;message&amp;quot;: &amp;quot;Reservation created&amp;quot;, &amp;quot;request_id&amp;quot;: &amp;quot;a0c95132-4cb6-4c57-9c9b-e56918d5c964&amp;quot;, &amp;quot;operation&amp;quot;: &amp;quot;create_reservation&amp;quot;, &amp;quot;inventory_id&amp;quot;: &amp;quot;26b938e5-17f1-444f-b86a-e1c120b41147&amp;quot;, &amp;quot;order_id&amp;quot;: &amp;quot;14888251-69bc-4683-8f7f-63edc59bd29e&amp;quot;, &amp;quot;reservation_id&amp;quot;: &amp;quot;f43b950d-4913-4153-8fa4-878114c0d455&amp;quot;, &amp;quot;outcome&amp;quot;: &amp;quot;created&amp;quot;}\n{&amp;quot;timestamp&amp;quot;: &amp;quot;2026-12-24T06:24:00.639302Z&amp;quot;, &amp;quot;level&amp;quot;: &amp;quot;INFO&amp;quot;, &amp;quot;logger&amp;quot;: &amp;quot;app.services.audit_service&amp;quot;, &amp;quot;message&amp;quot;: &amp;quot;Security audit event&amp;quot;, &amp;quot;request_id&amp;quot;: &amp;quot;a0c95132-4cb6-4c57-9c9b-e56918d5c964&amp;quot;, &amp;quot;operation&amp;quot;: &amp;quot;reservation.create&amp;quot;, &amp;quot;actor_id&amp;quot;: &amp;quot;2ddaad78-3987-44c1-935d-b55a1964ceac&amp;quot;, &amp;quot;actor_role&amp;quot;: &amp;quot;LAWYER&amp;quot;, &amp;quot;resource_type&amp;quot;: &amp;quot;reservation&amp;quot;, &amp;quot;resource_id&amp;quot;: &amp;quot;f43b950d-4913-4153-8fa4-878114c0d455&amp;quot;, &amp;quot;outcome&amp;quot;: &amp;quot;succeeded&amp;quot;}\n{&amp;quot;timestamp&amp;quot;: &amp;quot;2026-12-24T06:24:00.641490Z&amp;quot;, &amp;quot;level&amp;quot;: &amp;quot;INFO&amp;quot;, &amp;quot;logger&amp;quot;: &amp;quot;httpx&amp;quot;, &amp;quot;message&amp;quot;: &amp;quot;HTTP Request: POST http://testserver/api/v1/reservations \\&amp;quot;HTTP/1.1 201 Created\\&amp;quot;&amp;quot;, &amp;quot;request_id&amp;quot;: null}\n{&amp;quot;timestamp&amp;quot;: &amp;quot;2026-12-24T06:24:00.654252Z&amp;quot;, &amp;quot;level&amp;quot;: &amp;quot;INFO&amp;quot;, &amp;quot;logger&amp;quot;: &amp;quot;app.services.audit_service&amp;quot;, &amp;quot;message&amp;quot;: &amp;quot;Security audit event&amp;quot;, &amp;quot;request_id&amp;quot;: &amp;quot;80035893-57fe-4383-99ab-6b95b7d6ad9a&amp;quot;, &amp;quot;operation&amp;quot;: &amp;quot;reservation.read_denied&amp;quot;, &amp;quot;actor_id&amp;quot;: &amp;quot;46c4506f-fde9-4b2e-a2b4-15c840a2e105&amp;quot;, &amp;quot;actor_role&amp;quot;: &amp;quot;LAWYER&amp;quot;, &amp;quot;resource_type&amp;quot;: &amp;quot;reservation&amp;quot;, &amp;quot;resource_id&amp;quot;: &amp;quot;f43b950d-4913-4153-8fa4-878114c0d455&amp;quot;, &amp;quot;outcome&amp;quot;: &amp;quot;denied&amp;quot;}\n{&amp;quot;timestamp&amp;quot;: &amp;quot;2026-12-24T06:24:00.655891Z&amp;quot;, &amp;quot;level&amp;quot;: &amp;quot;WARNING&amp;quot;, &amp;quot;logger&amp;quot;: &amp;quot;app.core.error_handlers&amp;quot;, &amp;quot;message&amp;quot;: &amp;quot;Domain exception handled&amp;quot;, &amp;quot;request_id&amp;quot;: &amp;quot;80035893-57fe-4383-99ab-6b95b7d6ad9a&amp;quot;, &amp;quot;operation&amp;quot;: &amp;quot;/api/v1/reservations/f43b950d-4913-4153-8fa4-878114c0d455&amp;quot;, &amp;quot;outcome&amp;quot;: &amp;quot;rejected&amp;quot;, &amp;quot;error_code&amp;quot;: &amp;quot;PERMISSION_DENIED&amp;quot;}\n{&amp;quot;timestamp&amp;quot;: &amp;quot;2026-12-24T06:24:00.657438Z&amp;quot;, &amp;quot;level&amp;quot;: &amp;quot;INFO&amp;quot;, &amp;quot;logger&amp;quot;: &amp;quot;httpx&amp;quot;, &amp;quot;message&amp;quot;: &amp;quot;HTTP Request: GET http://testserver/api/v1/reservations/f43b950d-4913-4153-8fa4-878114c0d455 \\&amp;quot;HTTP/1.1 403 Forbidden\\&amp;quot;&amp;quot;, &amp;quot;request_id&amp;quot;: null}\n{&amp;quot;timestamp&amp;quot;: &amp;quot;2026-12-24T06:24:00.685315Z&amp;quot;, &amp;quot;level&amp;quot;: &amp;quot;INFO&amp;quot;, &amp;quot;logger&amp;quot;: &amp;quot;app.services.audit_service&amp;quot;, &amp;quot;message&amp;quot;: &amp;quot;Security audit event&amp;quot;, &amp;quot;request_id&amp;quot;: &amp;quot;c3ea0a93-dfda-4fb4-9fd6-00d240e93ea1&amp;quot;, &amp;quot;operation&amp;quot;: &amp;quot;reservation.confirm_denied&amp;quot;, &amp;quot;actor_id&amp;quot;: &amp;quot;46c4506f-fde9-4b2e-a2b4-15c840a2e105&amp;quot;, &amp;quot;actor_role&amp;quot;: &amp;quot;LAWYER&amp;quot;, &amp;quot;resource_type&amp;quot;: &amp;quot;reservation&amp;quot;, &amp;quot;resource_id&amp;quot;: &amp;quot;f43b950d-4913-4153-8fa4-878114c0d455&amp;quot;, &amp;quot;outcome&amp;quot;: &amp;quot;denied&amp;quot;}\n{&amp;quot;timestamp&amp;quot;: &amp;quot;2026-12-24T06:24:00.687265Z&amp;quot;, &amp;quot;level&amp;quot;: &amp;quot;WARNING&amp;quot;, &amp;quot;logger&amp;quot;: &amp;quot;app.core.error_handlers&amp;quot;, &amp;quot;message&amp;quot;: &amp;quot;Domain exception handled&amp;quot;, &amp;quot;request_id&amp;quot;: &amp;quot;c3ea0a93-dfda-4fb4-9fd6-00d240e93ea1&amp;quot;, &amp;quot;operation&amp;quot;: &amp;quot;/api/v1/reservations/f43b950d-4913-4153-8fa4-878114c0d455/confirm&amp;quot;, &amp;quot;outcome&amp;quot;: &amp;quot;rejected&amp;quot;, &amp;quot;error_code&amp;quot;: &amp;quot;PERMISSION_DENIED&amp;quot;}\n{&amp;quot;timestamp&amp;quot;: &amp;quot;2026-12-24T06:24:00.689916Z&amp;quot;, &amp;quot;level&amp;quot;: &amp;quot;INFO&amp;quot;, &amp;quot;logger&amp;quot;: &amp;quot;httpx&amp;quot;, &amp;quot;message&amp;quot;: &amp;quot;HTTP Request: POST http://testserver/api/v1/reservations/f43b950d-4913-4153-8fa4-878114c0d455/confirm \\&amp;quot;HTTP/1.1 403 Forbidden\\&amp;quot;&amp;quot;, &amp;quot;request_id&amp;quot;: null}\n{&amp;quot;timestamp&amp;quot;: &amp;quot;2026-12-24T06:24:00.708054Z&amp;quot;, &amp;quot;level&amp;quot;: &amp;quot;INFO&amp;quot;, &amp;quot;logger&amp;quot;: &amp;quot;app.services.audit_service&amp;quot;, &amp;quot;message&amp;quot;: &amp;quot;Security audit event&amp;quot;, &amp;quot;request_id&amp;quot;: &amp;quot;f2fdf418-8a76-47f3-99e5-c1685d8ddd41&amp;quot;, &amp;quot;operation&amp;quot;: &amp;quot;reservation.cancel_denied&amp;quot;, &amp;quot;actor_id&amp;quot;: &amp;quot;46c4506f-fde9-4b2e-a2b4-15c840a2e105&amp;quot;, &amp;quot;actor_role&amp;quot;: &amp;quot;LAWYER&amp;quot;, &amp;quot;resource_type&amp;quot;: &amp;quot;reservation&amp;quot;, &amp;quot;resource_id&amp;quot;: &amp;quot;f43b950d-4913-4153-8fa4-878114c0d455&amp;quot;, &amp;quot;outcome&amp;quot;: &amp;quot;denied&amp;quot;}\n{&amp;quot;timestamp&amp;quot;: &amp;quot;2026-12-24T06:24:00.708923Z&amp;quot;, &amp;quot;level&amp;quot;: &amp;quot;WARNING&amp;quot;, &amp;quot;logger&amp;quot;: &amp;quot;app.core.error_handlers&amp;quot;, &amp;quot;message&amp;quot;: &amp;quot;Domain exception handled&amp;quot;, &amp;quot;request_id&amp;quot;: &amp;quot;f2fdf418-8a76-47f3-99e5-c1685d8ddd41&amp;quot;, &amp;quot;operation&amp;quot;: &amp;quot;/api/v1/reservations/f43b950d-4913-4153-8fa4-878114c0d455/cancel&amp;quot;, &amp;quot;outcome&amp;quot;: &amp;quot;rejected&amp;quot;, &amp;quot;error_code&amp;quot;: &amp;quot;PERMISSION_DENIED&amp;quot;}\n{&amp;quot;timestamp&amp;quot;: &amp;quot;2026-12-24T06:24:00.709972Z&amp;quot;, &amp;quot;level&amp;quot;: &amp;quot;INFO&amp;quot;, &amp;quot;logger&amp;quot;: &amp;quot;httpx&amp;quot;, &amp;quot;message&amp;quot;: &amp;quot;HTTP Request: POST http://testserver/api/v1/reservations/f43b950d-4913-4153-8fa4-878114c0d455/cancel \\&amp;quot;HTTP/1.1 403 Forbidden\\&amp;quot;&amp;quot;, &amp;quot;request_id&amp;quot;: null}\n{&amp;quot;timestamp&amp;quot;: &amp;quot;2026-12-24T06:24:00.722824Z&amp;quot;, &amp;quot;level&amp;quot;: &amp;quot;INFO&amp;quot;, &amp;quot;logger&amp;quot;: &amp;quot;app.services.order_service&amp;quot;, &amp;quot;message&amp;quot;: &amp;quot;Order created&amp;quot;, &amp;quot;request_id&amp;quot;: &amp;quot;7c7146ee-7126-47a7-831d-95d61a9fb9f2&amp;quot;, &amp;quot;operation&amp;quot;: &amp;quot;create_order&amp;quot;, &amp;quot;actor_id&amp;quot;: &amp;quot;46c4506f-fde9-4b2e-a2b4-15c840a2e105&amp;quot;, &amp;quot;order_id&amp;quot;: &amp;quot;c25f0e86-e080-44a5-913d-5b7e3d4c40ec&amp;quot;, &amp;quot;outcome&amp;quot;: &amp;quot;created&amp;quot;}\n{&amp;quot;timestamp&amp;quot;: &amp;quot;2026-12-24T06:24:00.726194Z&amp;quot;, &amp;quot;level&amp;quot;: &amp;quot;INFO&amp;quot;, &amp;quot;logger&amp;quot;: &amp;quot;httpx&amp;quot;, &amp;quot;message&amp;quot;: &amp;quot;HTTP Request: POST http://testserver/api/v1/orders \\&amp;quot;HTTP/1.1 201 Created\\&amp;quot;&amp;quot;, &amp;quot;request_id&amp;quot;: null}\n{&amp;quot;timestamp&amp;quot;: &amp;quot;2026-12-24T06:24:00.760826Z&amp;quot;, &amp;quot;level&amp;quot;: &amp;quot;INFO&amp;quot;, &amp;quot;logger&amp;quot;: &amp;quot;app.services.reservation_service&amp;quot;, &amp;quot;message&amp;quot;: &amp;quot;Reservation created&amp;quot;, &amp;quot;request_id&amp;quot;: &amp;quot;5bf0c2ff-4a31-48c9-ba62-6c6d030547ce&amp;quot;, &amp;quot;operation&amp;quot;: &amp;quot;create_reservation&amp;quot;, &amp;quot;inventory_id&amp;quot;: &amp;quot;26b938e5-17f1-444f-b86a-e1c120b41147&amp;quot;, &amp;quot;order_id&amp;quot;: &amp;quot;c25f0e86-e080-44a5-913d-5b7e3d4c40ec&amp;quot;, &amp;quot;reservation_id&amp;quot;: &amp;quot;0a3dc336-02fd-4448-9406-6197089e4b89&amp;quot;, &amp;quot;outcome&amp;quot;: &amp;quot;created&amp;quot;}\n{&amp;quot;timestamp&amp;quot;: &amp;quot;2026-12-24T06:24:00.762489Z&amp;quot;, &amp;quot;level&amp;quot;: &amp;quot;INFO&amp;quot;, &amp;quot;logger&amp;quot;: &amp;quot;app.services.audit_service&amp;quot;, &amp;quot;message&amp;quot;: &amp;quot;Security audit event&amp;quot;, &amp;quot;request_id&amp;quot;: &amp;quot;5bf0c2ff-4a31-48c9-ba62-6c6d030547ce&amp;quot;, &amp;quot;operation&amp;quot;: &amp;quot;reservation.create&amp;quot;, &amp;quot;actor_id&amp;quot;: &amp;quot;46c4506f-fde9-4b2e-a2b4-15c840a2e105&amp;quot;, &amp;quot;actor_role&amp;quot;: &amp;quot;LAWYER&amp;quot;, &amp;quot;resource_type&amp;quot;: &amp;quot;reservation&amp;quot;, &amp;quot;resource_id&amp;quot;: &amp;quot;0a3dc336-02fd-4448-9406-6197089e4b89&amp;quot;, &amp;quot;outcome&amp;quot;: &amp;quot;succeeded&amp;quot;}\n{&amp;quot;timestamp&amp;quot;: &amp;quot;2026-12-24T06:24:00.765412Z&amp;quot;, &amp;quot;level&amp;quot;: &amp;quot;INFO&amp;quot;, &amp;quot;logger&amp;quot;: &amp;quot;httpx&amp;quot;, &amp;quot;message&amp;quot;: &amp;quot;HTTP Request: POST http://testserver/api/v1/reservations \\&amp;quot;HTTP/1.1 201 Created\\&amp;quot;&amp;quot;, &amp;quot;request_id&amp;quot;: null}\n\n------------------------------ Captured log call -------------------------------\nINFO     app.services.order_service:order_service.py:64 Order created\nINFO     httpx:_client.py:1025 HTTP Request: POST http://testserver/api/v1/orders &amp;quot;HTTP/1.1 201 Created&amp;quot;\nWARNING  app.core.error_handlers:error_handlers.py:61 Domain exception handled\nINFO     httpx:_client.py:1025 HTTP Request: GET http://testserver/api/v1/orders/14888251-69bc-4683-8f7f-63edc59bd29e &amp;quot;HTTP/1.1 403 Forbidden&amp;quot;\nINFO     httpx:_client.py:1025 HTTP Request: GET http://testserver/api/v1/orders?employee_reference=EMP-LAW-001 &amp;quot;HTTP/1.1 200 OK&amp;quot;\nINFO     app.services.reservation_service:reservation_service.py:344 Reservation created\nINFO     app.services.audit_service:audit_service.py:67 Security audit event\nINFO     httpx:_client.py:1025 HTTP Request: POST http://testserver/api/v1/reservations &amp;quot;HTTP/1.1 201 Created&amp;quot;\nINFO     app.services.audit_service:audit_service.py:67 Security audit event\nWARNING  app.core.error_handlers:error_handlers.py:61 Domain exception handled\nINFO     httpx:_client.py:1025 HTTP Request: GET http://testserver/api/v1/reservations/f43b950d-4913-4153-8fa4-878114c0d455 &amp;quot;HTTP/1.1 403 Forbidden&amp;quot;\nINFO     app.services.audit_service:audit_service.py:67 Security audit event\nWARNING  app.core.error_handlers:error_handlers.py:61 Domain exception handled\nINFO     httpx:_client.py:1025 HTTP Request: POST http://testserver/api/v1/reservations/f43b950d-4913-4153-8fa4-878114c0d455/confirm &amp;quot;HTTP/1.1 403 Forbidden&amp;quot;\nINFO     app.services.audit_service:audit_service.py:67 Security audit event\nWARNING  app.core.error_handlers:error_handlers.py:61 Domain exception handled\nINFO     httpx:_client.py:1025 HTTP Request: POST http://testserver/api/v1/reservations/f43b950d-4913-4153-8fa4-878114c0d455/cancel &amp;quot;HTTP/1.1 403 Forbidden&amp;quot;\nINFO     app.services.order_service:order_service.py:64 Order created\nINFO     httpx:_client.py:1025 HTTP Request: POST http://testserver/api/v1/orders &amp;quot;HTTP/1.1 201 Created&amp;quot;\nINFO     app.services.reservation_service:reservation_service.py:344 Reservation created\nINFO     app.services.audit_service:audit_service.py:67 Security audit event\nINFO     httpx:_client.py:1025 HTTP Request: POST http://testserver/api/v1/reservations &amp;quot;HTTP/1.1 201 Created&amp;quot;\n\n&#34;}], &#34;tests/security/regression/test_lex_003.py::test_security_headers_attached_to_responses&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/security/regression/test_lex_003.py::test_security_headers_attached_to_responses&#34;, &#34;duration&#34;: &#34;395 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/security/regression/test_lex_003.py::test_security_headers_attached_to_responses&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;395 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;----------------------------- Captured stdout call -----------------------------\n{&amp;quot;timestamp&amp;quot;: &amp;quot;2026-12-24T06:24:01.056868Z&amp;quot;, &amp;quot;level&amp;quot;: &amp;quot;INFO&amp;quot;, &amp;quot;logger&amp;quot;: &amp;quot;httpx&amp;quot;, &amp;quot;message&amp;quot;: &amp;quot;HTTP Request: GET http://testserver/health \\&amp;quot;HTTP/1.1 200 OK\\&amp;quot;&amp;quot;, &amp;quot;request_id&amp;quot;: null}\n{&amp;quot;timestamp&amp;quot;: &amp;quot;2026-12-24T06:24:01.159684Z&amp;quot;, &amp;quot;level&amp;quot;: &amp;quot;WARNING&amp;quot;, &amp;quot;logger&amp;quot;: &amp;quot;app.core.error_handlers&amp;quot;, &amp;quot;message&amp;quot;: &amp;quot;Domain exception handled&amp;quot;, &amp;quot;request_id&amp;quot;: &amp;quot;364310a0-7782-4462-82ef-0f4cb16733d6&amp;quot;, &amp;quot;operation&amp;quot;: &amp;quot;/api/v1/inventory&amp;quot;, &amp;quot;outcome&amp;quot;: &amp;quot;rejected&amp;quot;, &amp;quot;error_code&amp;quot;: &amp;quot;AUTHENTICATION_REQUIRED&amp;quot;}\n{&amp;quot;timestamp&amp;quot;: &amp;quot;2026-12-24T06:24:01.161085Z&amp;quot;, &amp;quot;level&amp;quot;: &amp;quot;INFO&amp;quot;, &amp;quot;logger&amp;quot;: &amp;quot;httpx&amp;quot;, &amp;quot;message&amp;quot;: &amp;quot;HTTP Request: GET http://testserver/api/v1/inventory \\&amp;quot;HTTP/1.1 401 Unauthorized\\&amp;quot;&amp;quot;, &amp;quot;request_id&amp;quot;: null}\n\n------------------------------ Captured log call -------------------------------\nINFO     httpx:_client.py:1025 HTTP Request: GET http://testserver/health &amp;quot;HTTP/1.1 200 OK&amp;quot;\nWARNING  app.core.error_handlers:error_handlers.py:61 Domain exception handled\nINFO     httpx:_client.py:1025 HTTP Request: GET http://testserver/api/v1/inventory &amp;quot;HTTP/1.1 401 Unauthorized&amp;quot;\n\n&#34;}], &#34;tests/security/regression/test_lex_003.py::test_production_disables_docs_and_rejects_debug_and_wildcard_cors&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/security/regression/test_lex_003.py::test_production_disables_docs_and_rejects_debug_and_wildcard_cors&#34;, &#34;duration&#34;: &#34;13 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/security/regression/test_lex_003.py::test_production_disables_docs_and_rejects_debug_and_wildcard_cors&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;13 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;tests/security/regression/test_lex_004.py::test_compose_hardening_and_redis_authentication&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/security/regression/test_lex_004.py::test_compose_hardening_and_redis_authentication&#34;, &#34;duration&#34;: &#34;4 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/security/regression/test_lex_004.py::test_compose_hardening_and_redis_authentication&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;4 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;tests/security/regression/test_lex_005.py::test_production_rejects_weak_or_placeholder_secrets&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/security/regression/test_lex_005.py::test_production_rejects_weak_or_placeholder_secrets&#34;, &#34;duration&#34;: &#34;13 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/security/regression/test_lex_005.py::test_production_rejects_weak_or_placeholder_secrets&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;13 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;tests/security/regression/test_lex_005.py::test_argon2id_hashing_and_password_policy&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/security/regression/test_lex_005.py::test_argon2id_hashing_and_password_policy&#34;, &#34;duration&#34;: &#34;121 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/security/regression/test_lex_005.py::test_argon2id_hashing_and_password_policy&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;121 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;tests/security/regression/test_lex_006.py::test_login_rate_limiting_returns_429_and_retry_after&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/security/regression/test_lex_006.py::test_login_rate_limiting_returns_429_and_retry_after&#34;, &#34;duration&#34;: &#34;528 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/security/regression/test_lex_006.py::test_login_rate_limiting_returns_429_and_retry_after&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;528 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;----------------------------- Captured stdout call -----------------------------\n{&amp;quot;timestamp&amp;quot;: &amp;quot;2026-12-24T06:24:01.715500Z&amp;quot;, &amp;quot;level&amp;quot;: &amp;quot;INFO&amp;quot;, &amp;quot;logger&amp;quot;: &amp;quot;app.services.audit_service&amp;quot;, &amp;quot;message&amp;quot;: &amp;quot;Security audit event&amp;quot;, &amp;quot;request_id&amp;quot;: &amp;quot;4b3b7a21-1fb7-4c48-b2ce-1856c0d03fa9&amp;quot;, &amp;quot;operation&amp;quot;: &amp;quot;auth.login&amp;quot;, &amp;quot;actor_id&amp;quot;: &amp;quot;d48bd78e-e285-46d4-973f-9bb15a1b227f&amp;quot;, &amp;quot;actor_role&amp;quot;: &amp;quot;LAWYER&amp;quot;, &amp;quot;resource_type&amp;quot;: &amp;quot;auth&amp;quot;, &amp;quot;outcome&amp;quot;: &amp;quot;failed&amp;quot;}\n{&amp;quot;timestamp&amp;quot;: &amp;quot;2026-12-24T06:24:01.716290Z&amp;quot;, &amp;quot;level&amp;quot;: &amp;quot;WARNING&amp;quot;, &amp;quot;logger&amp;quot;: &amp;quot;app.core.error_handlers&amp;quot;, &amp;quot;message&amp;quot;: &amp;quot;Domain exception handled&amp;quot;, &amp;quot;request_id&amp;quot;: &amp;quot;4b3b7a21-1fb7-4c48-b2ce-1856c0d03fa9&amp;quot;, &amp;quot;operation&amp;quot;: &amp;quot;/api/v1/auth/login&amp;quot;, &amp;quot;outcome&amp;quot;: &amp;quot;rejected&amp;quot;, &amp;quot;error_code&amp;quot;: &amp;quot;INVALID_CREDENTIALS&amp;quot;}\n{&amp;quot;timestamp&amp;quot;: &amp;quot;2026-12-24T06:24:01.717605Z&amp;quot;, &amp;quot;level&amp;quot;: &amp;quot;INFO&amp;quot;, &amp;quot;logger&amp;quot;: &amp;quot;httpx&amp;quot;, &amp;quot;message&amp;quot;: &amp;quot;HTTP Request: POST http://testserver/api/v1/auth/login \\&amp;quot;HTTP/1.1 401 Unauthorized\\&amp;quot;&amp;quot;, &amp;quot;request_id&amp;quot;: null}\n{&amp;quot;timestamp&amp;quot;: &amp;quot;2026-12-24T06:24:01.759748Z&amp;quot;, &amp;quot;level&amp;quot;: &amp;quot;INFO&amp;quot;, &amp;quot;logger&amp;quot;: &amp;quot;app.services.audit_service&amp;quot;, &amp;quot;message&amp;quot;: &amp;quot;Security audit event&amp;quot;, &amp;quot;request_id&amp;quot;: &amp;quot;0b1f2f89-011b-4d6d-bf8a-016d2e4fa446&amp;quot;, &amp;quot;operation&amp;quot;: &amp;quot;auth.login&amp;quot;, &amp;quot;actor_id&amp;quot;: &amp;quot;d48bd78e-e285-46d4-973f-9bb15a1b227f&amp;quot;, &amp;quot;actor_role&amp;quot;: &amp;quot;LAWYER&amp;quot;, &amp;quot;resource_type&amp;quot;: &amp;quot;auth&amp;quot;, &amp;quot;outcome&amp;quot;: &amp;quot;failed&amp;quot;}\n{&amp;quot;timestamp&amp;quot;: &amp;quot;2026-12-24T06:24:01.760467Z&amp;quot;, &amp;quot;level&amp;quot;: &amp;quot;WARNING&amp;quot;, &amp;quot;logger&amp;quot;: &amp;quot;app.core.error_handlers&amp;quot;, &amp;quot;message&amp;quot;: &amp;quot;Domain exception handled&amp;quot;, &amp;quot;request_id&amp;quot;: &amp;quot;0b1f2f89-011b-4d6d-bf8a-016d2e4fa446&amp;quot;, &amp;quot;operation&amp;quot;: &amp;quot;/api/v1/auth/login&amp;quot;, &amp;quot;outcome&amp;quot;: &amp;quot;rejected&amp;quot;, &amp;quot;error_code&amp;quot;: &amp;quot;INVALID_CREDENTIALS&amp;quot;}\n{&amp;quot;timestamp&amp;quot;: &amp;quot;2026-12-24T06:24:01.761685Z&amp;quot;, &amp;quot;level&amp;quot;: &amp;quot;INFO&amp;quot;, &amp;quot;logger&amp;quot;: &amp;quot;httpx&amp;quot;, &amp;quot;message&amp;quot;: &amp;quot;HTTP Request: POST http://testserver/api/v1/auth/login \\&amp;quot;HTTP/1.1 401 Unauthorized\\&amp;quot;&amp;quot;, &amp;quot;request_id&amp;quot;: null}\n{&amp;quot;timestamp&amp;quot;: &amp;quot;2026-12-24T06:24:01.823139Z&amp;quot;, &amp;quot;level&amp;quot;: &amp;quot;INFO&amp;quot;, &amp;quot;logger&amp;quot;: &amp;quot;app.services.audit_service&amp;quot;, &amp;quot;message&amp;quot;: &amp;quot;Security audit event&amp;quot;, &amp;quot;request_id&amp;quot;: &amp;quot;d4c42578-6518-4b25-b64d-1e19a928d8bd&amp;quot;, &amp;quot;operation&amp;quot;: &amp;quot;auth.login&amp;quot;, &amp;quot;actor_id&amp;quot;: &amp;quot;d48bd78e-e285-46d4-973f-9bb15a1b227f&amp;quot;, &amp;quot;actor_role&amp;quot;: &amp;quot;LAWYER&amp;quot;, &amp;quot;resource_type&amp;quot;: &amp;quot;auth&amp;quot;, &amp;quot;outcome&amp;quot;: &amp;quot;failed&amp;quot;}\n{&amp;quot;timestamp&amp;quot;: &amp;quot;2026-12-24T06:24:01.824374Z&amp;quot;, &amp;quot;level&amp;quot;: &amp;quot;WARNING&amp;quot;, &amp;quot;logger&amp;quot;: &amp;quot;app.core.error_handlers&amp;quot;, &amp;quot;message&amp;quot;: &amp;quot;Domain exception handled&amp;quot;, &amp;quot;request_id&amp;quot;: &amp;quot;d4c42578-6518-4b25-b64d-1e19a928d8bd&amp;quot;, &amp;quot;operation&amp;quot;: &amp;quot;/api/v1/auth/login&amp;quot;, &amp;quot;outcome&amp;quot;: &amp;quot;rejected&amp;quot;, &amp;quot;error_code&amp;quot;: &amp;quot;RATE_LIMIT_EXCEEDED&amp;quot;}\n{&amp;quot;timestamp&amp;quot;: &amp;quot;2026-12-24T06:24:01.826606Z&amp;quot;, &amp;quot;level&amp;quot;: &amp;quot;INFO&amp;quot;, &amp;quot;logger&amp;quot;: &amp;quot;httpx&amp;quot;, &amp;quot;message&amp;quot;: &amp;quot;HTTP Request: POST http://testserver/api/v1/auth/login \\&amp;quot;HTTP/1.1 429 Too Many Requests\\&amp;quot;&amp;quot;, &amp;quot;request_id&amp;quot;: null}\n{&amp;quot;timestamp&amp;quot;: &amp;quot;2026-12-24T06:24:01.844420Z&amp;quot;, &amp;quot;level&amp;quot;: &amp;quot;INFO&amp;quot;, &amp;quot;logger&amp;quot;: &amp;quot;app.services.audit_service&amp;quot;, &amp;quot;message&amp;quot;: &amp;quot;Security audit event&amp;quot;, &amp;quot;request_id&amp;quot;: &amp;quot;e13cdd10-4934-46d1-92b0-f54009b3e59c&amp;quot;, &amp;quot;operation&amp;quot;: &amp;quot;auth.login&amp;quot;, &amp;quot;resource_type&amp;quot;: &amp;quot;auth&amp;quot;, &amp;quot;outcome&amp;quot;: &amp;quot;rate_limited&amp;quot;}\n{&amp;quot;timestamp&amp;quot;: &amp;quot;2026-12-24T06:24:01.845715Z&amp;quot;, &amp;quot;level&amp;quot;: &amp;quot;WARNING&amp;quot;, &amp;quot;logger&amp;quot;: &amp;quot;app.core.error_handlers&amp;quot;, &amp;quot;message&amp;quot;: &amp;quot;Domain exception handled&amp;quot;, &amp;quot;request_id&amp;quot;: &amp;quot;e13cdd10-4934-46d1-92b0-f54009b3e59c&amp;quot;, &amp;quot;operation&amp;quot;: &amp;quot;/api/v1/auth/login&amp;quot;, &amp;quot;outcome&amp;quot;: &amp;quot;rejected&amp;quot;, &amp;quot;error_code&amp;quot;: &amp;quot;RATE_LIMIT_EXCEEDED&amp;quot;}\n{&amp;quot;timestamp&amp;quot;: &amp;quot;2026-12-24T06:24:01.847910Z&amp;quot;, &amp;quot;level&amp;quot;: &amp;quot;INFO&amp;quot;, &amp;quot;logger&amp;quot;: &amp;quot;httpx&amp;quot;, &amp;quot;message&amp;quot;: &amp;quot;HTTP Request: POST http://testserver/api/v1/auth/login \\&amp;quot;HTTP/1.1 429 Too Many Requests\\&amp;quot;&amp;quot;, &amp;quot;request_id&amp;quot;: null}\n\n------------------------------ Captured log call -------------------------------\nINFO     app.services.audit_service:audit_service.py:67 Security audit event\nWARNING  app.core.error_handlers:error_handlers.py:61 Domain exception handled\nINFO     httpx:_client.py:1025 HTTP Request: POST http://testserver/api/v1/auth/login &amp;quot;HTTP/1.1 401 Unauthorized&amp;quot;\nINFO     app.services.audit_service:audit_service.py:67 Security audit event\nWARNING  app.core.error_handlers:error_handlers.py:61 Domain exception handled\nINFO     httpx:_client.py:1025 HTTP Request: POST http://testserver/api/v1/auth/login &amp;quot;HTTP/1.1 401 Unauthorized&amp;quot;\nINFO     app.services.audit_service:audit_service.py:67 Security audit event\nWARNING  app.core.error_handlers:error_handlers.py:61 Domain exception handled\nINFO     httpx:_client.py:1025 HTTP Request: POST http://testserver/api/v1/auth/login &amp;quot;HTTP/1.1 429 Too Many Requests&amp;quot;\nINFO     app.services.audit_service:audit_service.py:67 Security audit event\nWARNING  app.core.error_handlers:error_handlers.py:61 Domain exception handled\nINFO     httpx:_client.py:1025 HTTP Request: POST http://testserver/api/v1/auth/login &amp;quot;HTTP/1.1 429 Too Many Requests&amp;quot;\n\n&#34;}], &#34;tests/security/regression/test_lex_006.py::test_login_fails_closed_when_redis_unavailable&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/security/regression/test_lex_006.py::test_login_fails_closed_when_redis_unavailable&#34;, &#34;duration&#34;: &#34;267 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/security/regression/test_lex_006.py::test_login_fails_closed_when_redis_unavailable&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;267 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;----------------------------- Captured stdout call -----------------------------\n{&amp;quot;timestamp&amp;quot;: &amp;quot;2026-12-24T06:24:02.126320Z&amp;quot;, &amp;quot;level&amp;quot;: &amp;quot;ERROR&amp;quot;, &amp;quot;logger&amp;quot;: &amp;quot;app.security.rate_limiter&amp;quot;, &amp;quot;message&amp;quot;: &amp;quot;Redis unavailable during login rate-limit check&amp;quot;, &amp;quot;request_id&amp;quot;: &amp;quot;8dd703d9-b19a-40ee-9d3c-bebaced23434&amp;quot;, &amp;quot;operation&amp;quot;: &amp;quot;login_rate_limit&amp;quot;, &amp;quot;outcome&amp;quot;: &amp;quot;error&amp;quot;}\n{&amp;quot;timestamp&amp;quot;: &amp;quot;2026-12-24T06:24:02.126969Z&amp;quot;, &amp;quot;level&amp;quot;: &amp;quot;WARNING&amp;quot;, &amp;quot;logger&amp;quot;: &amp;quot;app.core.error_handlers&amp;quot;, &amp;quot;message&amp;quot;: &amp;quot;Domain exception handled&amp;quot;, &amp;quot;request_id&amp;quot;: &amp;quot;8dd703d9-b19a-40ee-9d3c-bebaced23434&amp;quot;, &amp;quot;operation&amp;quot;: &amp;quot;/api/v1/auth/login&amp;quot;, &amp;quot;outcome&amp;quot;: &amp;quot;rejected&amp;quot;, &amp;quot;error_code&amp;quot;: &amp;quot;SERVICE_UNAVAILABLE&amp;quot;}\n{&amp;quot;timestamp&amp;quot;: &amp;quot;2026-12-24T06:24:02.127979Z&amp;quot;, &amp;quot;level&amp;quot;: &amp;quot;INFO&amp;quot;, &amp;quot;logger&amp;quot;: &amp;quot;httpx&amp;quot;, &amp;quot;message&amp;quot;: &amp;quot;HTTP Request: POST http://testserver/api/v1/auth/login \\&amp;quot;HTTP/1.1 503 Service Unavailable\\&amp;quot;&amp;quot;, &amp;quot;request_id&amp;quot;: null}\n\n------------------------------ Captured log call -------------------------------\nERROR    app.security.rate_limiter:rate_limiter.py:90 Redis unavailable during login rate-limit check\nWARNING  app.core.error_handlers:error_handlers.py:61 Domain exception handled\nINFO     httpx:_client.py:1025 HTTP Request: POST http://testserver/api/v1/auth/login &amp;quot;HTTP/1.1 503 Service Unavailable&amp;quot;\n\n&#34;}], &#34;tests/security/regression/test_lex_007.py::test_python_dotenv_pinned_to_patched_version&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/security/regression/test_lex_007.py::test_python_dotenv_pinned_to_patched_version&#34;, &#34;duration&#34;: &#34;3 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/security/regression/test_lex_007.py::test_python_dotenv_pinned_to_patched_version&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;3 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;tests/security/regression/test_lex_008.py::test_request_id_sanitization_rejects_injection_and_oversized_values&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/security/regression/test_lex_008.py::test_request_id_sanitization_rejects_injection_and_oversized_values&#34;, &#34;duration&#34;: &#34;3 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/security/regression/test_lex_008.py::test_request_id_sanitization_rejects_injection_and_oversized_values&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;3 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;tests/security/regression/test_lex_008.py::test_ilike_wildcard_escaping_prevents_wildcard_abuse&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/security/regression/test_lex_008.py::test_ilike_wildcard_escaping_prevents_wildcard_abuse&#34;, &#34;duration&#34;: &#34;326 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/security/regression/test_lex_008.py::test_ilike_wildcard_escaping_prevents_wildcard_abuse&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;326 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;----------------------------- Captured stdout call -----------------------------\n{&amp;quot;timestamp&amp;quot;: &amp;quot;2026-12-24T06:24:02.465984Z&amp;quot;, &amp;quot;level&amp;quot;: &amp;quot;INFO&amp;quot;, &amp;quot;logger&amp;quot;: &amp;quot;httpx&amp;quot;, &amp;quot;message&amp;quot;: &amp;quot;HTTP Request: GET http://testserver/api/v1/inventory?search=% \\&amp;quot;HTTP/1.1 200 OK\\&amp;quot;&amp;quot;, &amp;quot;request_id&amp;quot;: null}\n\n------------------------------ Captured log call -------------------------------\nINFO     httpx:_client.py:1025 HTTP Request: GET http://testserver/api/v1/inventory?search=% &amp;quot;HTTP/1.1 200 OK&amp;quot;\n\n&#34;}], &#34;tests/security/regression/test_lex_009.py::test_redaction_strips_tokens_passwords_and_dsn_credentials&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/security/regression/test_lex_009.py::test_redaction_strips_tokens_passwords_and_dsn_credentials&#34;, &#34;duration&#34;: &#34;2 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/security/regression/test_lex_009.py::test_redaction_strips_tokens_passwords_and_dsn_credentials&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;2 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;tests/security/regression/test_lex_009.py::test_audit_log_records_login_and_authz_denial_and_metrics_exposed&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/security/regression/test_lex_009.py::test_audit_log_records_login_and_authz_denial_and_metrics_exposed&#34;, &#34;duration&#34;: &#34;456 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/security/regression/test_lex_009.py::test_audit_log_records_login_and_authz_denial_and_metrics_exposed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;456 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;----------------------------- Captured stdout call -----------------------------\n{&amp;quot;timestamp&amp;quot;: &amp;quot;2026-12-24T06:24:02.849393Z&amp;quot;, &amp;quot;level&amp;quot;: &amp;quot;INFO&amp;quot;, &amp;quot;logger&amp;quot;: &amp;quot;app.services.audit_service&amp;quot;, &amp;quot;message&amp;quot;: &amp;quot;Security audit event&amp;quot;, &amp;quot;request_id&amp;quot;: &amp;quot;f5e874a0-fdc6-4a5b-85b5-af2a4ea7e284&amp;quot;, &amp;quot;operation&amp;quot;: &amp;quot;auth.login&amp;quot;, &amp;quot;actor_id&amp;quot;: &amp;quot;d48fddba-36b0-428c-ad30-0cb5441c4afa&amp;quot;, &amp;quot;actor_role&amp;quot;: &amp;quot;ADMIN&amp;quot;, &amp;quot;resource_type&amp;quot;: &amp;quot;auth&amp;quot;, &amp;quot;resource_id&amp;quot;: &amp;quot;d48fddba-36b0-428c-ad30-0cb5441c4afa&amp;quot;, &amp;quot;outcome&amp;quot;: &amp;quot;succeeded&amp;quot;}\n{&amp;quot;timestamp&amp;quot;: &amp;quot;2026-12-24T06:24:02.850994Z&amp;quot;, &amp;quot;level&amp;quot;: &amp;quot;INFO&amp;quot;, &amp;quot;logger&amp;quot;: &amp;quot;httpx&amp;quot;, &amp;quot;message&amp;quot;: &amp;quot;HTTP Request: POST http://testserver/api/v1/auth/login \\&amp;quot;HTTP/1.1 200 OK\\&amp;quot;&amp;quot;, &amp;quot;request_id&amp;quot;: null}\n{&amp;quot;timestamp&amp;quot;: &amp;quot;2026-12-24T06:24:02.867949Z&amp;quot;, &amp;quot;level&amp;quot;: &amp;quot;INFO&amp;quot;, &amp;quot;logger&amp;quot;: &amp;quot;app.services.audit_service&amp;quot;, &amp;quot;message&amp;quot;: &amp;quot;Security audit event&amp;quot;, &amp;quot;request_id&amp;quot;: &amp;quot;e7237036-de50-4780-bda2-a03462378737&amp;quot;, &amp;quot;operation&amp;quot;: &amp;quot;authz.denied.users:read&amp;quot;, &amp;quot;actor_id&amp;quot;: &amp;quot;84ac53e8-25d2-4eea-8faf-9b8d922f856b&amp;quot;, &amp;quot;actor_role&amp;quot;: &amp;quot;LAWYER&amp;quot;, &amp;quot;resource_type&amp;quot;: &amp;quot;user&amp;quot;, &amp;quot;outcome&amp;quot;: &amp;quot;denied&amp;quot;}\n{&amp;quot;timestamp&amp;quot;: &amp;quot;2026-12-24T06:24:02.868618Z&amp;quot;, &amp;quot;level&amp;quot;: &amp;quot;WARNING&amp;quot;, &amp;quot;logger&amp;quot;: &amp;quot;app.core.error_handlers&amp;quot;, &amp;quot;message&amp;quot;: &amp;quot;Domain exception handled&amp;quot;, &amp;quot;request_id&amp;quot;: &amp;quot;e7237036-de50-4780-bda2-a03462378737&amp;quot;, &amp;quot;operation&amp;quot;: &amp;quot;/api/v1/users&amp;quot;, &amp;quot;outcome&amp;quot;: &amp;quot;rejected&amp;quot;, &amp;quot;error_code&amp;quot;: &amp;quot;PERMISSION_DENIED&amp;quot;}\n{&amp;quot;timestamp&amp;quot;: &amp;quot;2026-12-24T06:24:02.869525Z&amp;quot;, &amp;quot;level&amp;quot;: &amp;quot;INFO&amp;quot;, &amp;quot;logger&amp;quot;: &amp;quot;httpx&amp;quot;, &amp;quot;message&amp;quot;: &amp;quot;HTTP Request: GET http://testserver/api/v1/users \\&amp;quot;HTTP/1.1 403 Forbidden\\&amp;quot;&amp;quot;, &amp;quot;request_id&amp;quot;: null}\n{&amp;quot;timestamp&amp;quot;: &amp;quot;2026-12-24T06:24:02.903064Z&amp;quot;, &amp;quot;level&amp;quot;: &amp;quot;INFO&amp;quot;, &amp;quot;logger&amp;quot;: &amp;quot;httpx&amp;quot;, &amp;quot;message&amp;quot;: &amp;quot;HTTP Request: GET http://testserver/api/v1/audit-logs?page=1&amp;amp;page_size=50 \\&amp;quot;HTTP/1.1 200 OK\\&amp;quot;&amp;quot;, &amp;quot;request_id&amp;quot;: null}\n{&amp;quot;timestamp&amp;quot;: &amp;quot;2026-12-24T06:24:02.924722Z&amp;quot;, &amp;quot;level&amp;quot;: &amp;quot;INFO&amp;quot;, &amp;quot;logger&amp;quot;: &amp;quot;httpx&amp;quot;, &amp;quot;message&amp;quot;: &amp;quot;HTTP Request: GET http://testserver/metrics \\&amp;quot;HTTP/1.1 200 OK\\&amp;quot;&amp;quot;, &amp;quot;request_id&amp;quot;: null}\n\n------------------------------ Captured log call -------------------------------\nINFO     app.services.audit_service:audit_service.py:67 Security audit event\nINFO     httpx:_client.py:1025 HTTP Request: POST http://testserver/api/v1/auth/login &amp;quot;HTTP/1.1 200 OK&amp;quot;\nINFO     app.services.audit_service:audit_service.py:67 Security audit event\nWARNING  app.core.error_handlers:error_handlers.py:61 Domain exception handled\nINFO     httpx:_client.py:1025 HTTP Request: GET http://testserver/api/v1/users &amp;quot;HTTP/1.1 403 Forbidden&amp;quot;\nINFO     httpx:_client.py:1025 HTTP Request: GET http://testserver/api/v1/audit-logs?page=1&amp;amp;page_size=50 &amp;quot;HTTP/1.1 200 OK&amp;quot;\nINFO     httpx:_client.py:1025 HTTP Request: GET http://testserver/metrics &amp;quot;HTTP/1.1 200 OK&amp;quot;\n\n&#34;}], &#34;tests/security/regression/test_lex_010.py::test_postgres_connect_and_statement_timeouts_configured&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/security/regression/test_lex_010.py::test_postgres_connect_and_statement_timeouts_configured&#34;, &#34;duration&#34;: &#34;3 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/security/regression/test_lex_010.py::test_postgres_connect_and_statement_timeouts_configured&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;3 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;tests/security/regression/test_lex_010.py::test_least_privilege_db_role_script_present&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/security/regression/test_lex_010.py::test_least_privilege_db_role_script_present&#34;, &#34;duration&#34;: &#34;3 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/security/regression/test_lex_010.py::test_least_privilege_db_role_script_present&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;3 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;tests/security/regression/test_lex_010.py::test_authenticated_route_fails_closed_when_revocation_store_unavailable&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/security/regression/test_lex_010.py::test_authenticated_route_fails_closed_when_revocation_store_unavailable&#34;, &#34;duration&#34;: &#34;289 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/security/regression/test_lex_010.py::test_authenticated_route_fails_closed_when_revocation_store_unavailable&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;289 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;----------------------------- Captured stdout call -----------------------------\n{&amp;quot;timestamp&amp;quot;: &amp;quot;2026-12-24T06:24:03.231421Z&amp;quot;, &amp;quot;level&amp;quot;: &amp;quot;ERROR&amp;quot;, &amp;quot;logger&amp;quot;: &amp;quot;app.security.rate_limiter&amp;quot;, &amp;quot;message&amp;quot;: &amp;quot;Redis unavailable while checking JWT revocation&amp;quot;, &amp;quot;request_id&amp;quot;: &amp;quot;59afed0a-01b8-45aa-a7d7-72fd0ca213b1&amp;quot;, &amp;quot;operation&amp;quot;: &amp;quot;jwt_revocation_check&amp;quot;, &amp;quot;outcome&amp;quot;: &amp;quot;error&amp;quot;}\n{&amp;quot;timestamp&amp;quot;: &amp;quot;2026-12-24T06:24:03.233294Z&amp;quot;, &amp;quot;level&amp;quot;: &amp;quot;WARNING&amp;quot;, &amp;quot;logger&amp;quot;: &amp;quot;app.core.error_handlers&amp;quot;, &amp;quot;message&amp;quot;: &amp;quot;Domain exception handled&amp;quot;, &amp;quot;request_id&amp;quot;: &amp;quot;59afed0a-01b8-45aa-a7d7-72fd0ca213b1&amp;quot;, &amp;quot;operation&amp;quot;: &amp;quot;/api/v1/auth/me&amp;quot;, &amp;quot;outcome&amp;quot;: &amp;quot;rejected&amp;quot;, &amp;quot;error_code&amp;quot;: &amp;quot;SERVICE_UNAVAILABLE&amp;quot;}\n{&amp;quot;timestamp&amp;quot;: &amp;quot;2026-12-24T06:24:03.235664Z&amp;quot;, &amp;quot;level&amp;quot;: &amp;quot;INFO&amp;quot;, &amp;quot;logger&amp;quot;: &amp;quot;httpx&amp;quot;, &amp;quot;message&amp;quot;: &amp;quot;HTTP Request: GET http://testserver/api/v1/auth/me \\&amp;quot;HTTP/1.1 503 Service Unavailable\\&amp;quot;&amp;quot;, &amp;quot;request_id&amp;quot;: null}\n\n------------------------------ Captured log call -------------------------------\nERROR    app.security.rate_limiter:rate_limiter.py:175 Redis unavailable while checking JWT revocation\nWARNING  app.core.error_handlers:error_handlers.py:61 Domain exception handled\nINFO     httpx:_client.py:1025 HTTP Request: GET http://testserver/api/v1/auth/me &amp;quot;HTTP/1.1 503 Service Unavailable&amp;quot;\n\n&#34;}], &#34;tests/security/regression/test_lex_011.py::test_dockerfile_uses_pinned_multistage_non_root_build&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/security/regression/test_lex_011.py::test_dockerfile_uses_pinned_multistage_non_root_build&#34;, &#34;duration&#34;: &#34;3 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/security/regression/test_lex_011.py::test_dockerfile_uses_pinned_multistage_non_root_build&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;3 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;tests/security/regression/test_lex_011.py::test_github_workflows_pin_actions_by_commit_sha_and_set_permissions&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/security/regression/test_lex_011.py::test_github_workflows_pin_actions_by_commit_sha_and_set_permissions&#34;, &#34;duration&#34;: &#34;6 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/security/regression/test_lex_011.py::test_github_workflows_pin_actions_by_commit_sha_and_set_permissions&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;6 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;tests/security/test_authentication.py::test_inactive_account_and_unknown_email_return_generic_401&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/security/test_authentication.py::test_inactive_account_and_unknown_email_return_generic_401&#34;, &#34;duration&#34;: &#34;509 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/security/test_authentication.py::test_inactive_account_and_unknown_email_return_generic_401&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;509 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;----------------------------- Captured stdout call -----------------------------\n{&amp;quot;timestamp&amp;quot;: &amp;quot;2026-12-24T06:24:03.623060Z&amp;quot;, &amp;quot;level&amp;quot;: &amp;quot;INFO&amp;quot;, &amp;quot;logger&amp;quot;: &amp;quot;app.services.audit_service&amp;quot;, &amp;quot;message&amp;quot;: &amp;quot;Security audit event&amp;quot;, &amp;quot;request_id&amp;quot;: &amp;quot;71d38bb6-1e5a-4aea-8f12-7944259f448b&amp;quot;, &amp;quot;operation&amp;quot;: &amp;quot;auth.login&amp;quot;, &amp;quot;actor_id&amp;quot;: &amp;quot;1a21c7d8-f214-4b84-9aca-d79f1aed5518&amp;quot;, &amp;quot;actor_role&amp;quot;: &amp;quot;LEGAL_ASSISTANT&amp;quot;, &amp;quot;resource_type&amp;quot;: &amp;quot;auth&amp;quot;, &amp;quot;outcome&amp;quot;: &amp;quot;failed&amp;quot;}\n{&amp;quot;timestamp&amp;quot;: &amp;quot;2026-12-24T06:24:03.624744Z&amp;quot;, &amp;quot;level&amp;quot;: &amp;quot;WARNING&amp;quot;, &amp;quot;logger&amp;quot;: &amp;quot;app.core.error_handlers&amp;quot;, &amp;quot;message&amp;quot;: &amp;quot;Domain exception handled&amp;quot;, &amp;quot;request_id&amp;quot;: &amp;quot;71d38bb6-1e5a-4aea-8f12-7944259f448b&amp;quot;, &amp;quot;operation&amp;quot;: &amp;quot;/api/v1/auth/login&amp;quot;, &amp;quot;outcome&amp;quot;: &amp;quot;rejected&amp;quot;, &amp;quot;error_code&amp;quot;: &amp;quot;INVALID_CREDENTIALS&amp;quot;}\n{&amp;quot;timestamp&amp;quot;: &amp;quot;2026-12-24T06:24:03.626926Z&amp;quot;, &amp;quot;level&amp;quot;: &amp;quot;INFO&amp;quot;, &amp;quot;logger&amp;quot;: &amp;quot;httpx&amp;quot;, &amp;quot;message&amp;quot;: &amp;quot;HTTP Request: POST http://testserver/api/v1/auth/login \\&amp;quot;HTTP/1.1 401 Unauthorized\\&amp;quot;&amp;quot;, &amp;quot;request_id&amp;quot;: null}\n{&amp;quot;timestamp&amp;quot;: &amp;quot;2026-12-24T06:24:03.762485Z&amp;quot;, &amp;quot;level&amp;quot;: &amp;quot;INFO&amp;quot;, &amp;quot;logger&amp;quot;: &amp;quot;app.services.audit_service&amp;quot;, &amp;quot;message&amp;quot;: &amp;quot;Security audit event&amp;quot;, &amp;quot;request_id&amp;quot;: &amp;quot;ee4cecaa-af16-4e71-92b1-16504d15ed1e&amp;quot;, &amp;quot;operation&amp;quot;: &amp;quot;auth.login&amp;quot;, &amp;quot;resource_type&amp;quot;: &amp;quot;auth&amp;quot;, &amp;quot;outcome&amp;quot;: &amp;quot;failed&amp;quot;}\n{&amp;quot;timestamp&amp;quot;: &amp;quot;2026-12-24T06:24:03.763083Z&amp;quot;, &amp;quot;level&amp;quot;: &amp;quot;WARNING&amp;quot;, &amp;quot;logger&amp;quot;: &amp;quot;app.core.error_handlers&amp;quot;, &amp;quot;message&amp;quot;: &amp;quot;Domain exception handled&amp;quot;, &amp;quot;request_id&amp;quot;: &amp;quot;ee4cecaa-af16-4e71-92b1-16504d15ed1e&amp;quot;, &amp;quot;operation&amp;quot;: &amp;quot;/api/v1/auth/login&amp;quot;, &amp;quot;outcome&amp;quot;: &amp;quot;rejected&amp;quot;, &amp;quot;error_code&amp;quot;: &amp;quot;INVALID_CREDENTIALS&amp;quot;}\n{&amp;quot;timestamp&amp;quot;: &amp;quot;2026-12-24T06:24:03.764073Z&amp;quot;, &amp;quot;level&amp;quot;: &amp;quot;INFO&amp;quot;, &amp;quot;logger&amp;quot;: &amp;quot;httpx&amp;quot;, &amp;quot;message&amp;quot;: &amp;quot;HTTP Request: POST http://testserver/api/v1/auth/login \\&amp;quot;HTTP/1.1 401 Unauthorized\\&amp;quot;&amp;quot;, &amp;quot;request_id&amp;quot;: null}\n\n------------------------------ Captured log call -------------------------------\nINFO     app.services.audit_service:audit_service.py:67 Security audit event\nWARNING  app.core.error_handlers:error_handlers.py:61 Domain exception handled\nINFO     httpx:_client.py:1025 HTTP Request: POST http://testserver/api/v1/auth/login &amp;quot;HTTP/1.1 401 Unauthorized&amp;quot;\nINFO     app.services.audit_service:audit_service.py:67 Security audit event\nWARNING  app.core.error_handlers:error_handlers.py:61 Domain exception handled\nINFO     httpx:_client.py:1025 HTTP Request: POST http://testserver/api/v1/auth/login &amp;quot;HTTP/1.1 401 Unauthorized&amp;quot;\n\n&#34;}], &#34;tests/security/test_authentication.py::test_jwt_rejects_wrong_signature_and_wrong_issuer&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/security/test_authentication.py::test_jwt_rejects_wrong_signature_and_wrong_issuer&#34;, &#34;duration&#34;: &#34;263 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/security/test_authentication.py::test_jwt_rejects_wrong_signature_and_wrong_issuer&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;263 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;tests/security/test_authentication.py::test_localized_auth_error_responses_preserve_en_hi_gu&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/security/test_authentication.py::test_localized_auth_error_responses_preserve_en_hi_gu&#34;, &#34;duration&#34;: &#34;342 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/security/test_authentication.py::test_localized_auth_error_responses_preserve_en_hi_gu&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;342 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;----------------------------- Captured stdout call -----------------------------\n{&amp;quot;timestamp&amp;quot;: &amp;quot;2026-12-24T06:24:04.346832Z&amp;quot;, &amp;quot;level&amp;quot;: &amp;quot;WARNING&amp;quot;, &amp;quot;logger&amp;quot;: &amp;quot;app.core.error_handlers&amp;quot;, &amp;quot;message&amp;quot;: &amp;quot;Domain exception handled&amp;quot;, &amp;quot;request_id&amp;quot;: &amp;quot;7317c55c-9070-44ab-bd1f-2cbefc7fd498&amp;quot;, &amp;quot;operation&amp;quot;: &amp;quot;/api/v1/inventory&amp;quot;, &amp;quot;outcome&amp;quot;: &amp;quot;rejected&amp;quot;, &amp;quot;error_code&amp;quot;: &amp;quot;AUTHENTICATION_REQUIRED&amp;quot;}\n{&amp;quot;timestamp&amp;quot;: &amp;quot;2026-12-24T06:24:04.347981Z&amp;quot;, &amp;quot;level&amp;quot;: &amp;quot;INFO&amp;quot;, &amp;quot;logger&amp;quot;: &amp;quot;httpx&amp;quot;, &amp;quot;message&amp;quot;: &amp;quot;HTTP Request: GET http://testserver/api/v1/inventory \\&amp;quot;HTTP/1.1 401 Unauthorized\\&amp;quot;&amp;quot;, &amp;quot;request_id&amp;quot;: null}\n{&amp;quot;timestamp&amp;quot;: &amp;quot;2026-12-24T06:24:04.356801Z&amp;quot;, &amp;quot;level&amp;quot;: &amp;quot;WARNING&amp;quot;, &amp;quot;logger&amp;quot;: &amp;quot;app.core.error_handlers&amp;quot;, &amp;quot;message&amp;quot;: &amp;quot;Domain exception handled&amp;quot;, &amp;quot;request_id&amp;quot;: &amp;quot;e28af962-b483-4ac1-a417-e725107d5b2a&amp;quot;, &amp;quot;operation&amp;quot;: &amp;quot;/api/v1/inventory&amp;quot;, &amp;quot;outcome&amp;quot;: &amp;quot;rejected&amp;quot;, &amp;quot;error_code&amp;quot;: &amp;quot;AUTHENTICATION_REQUIRED&amp;quot;}\n{&amp;quot;timestamp&amp;quot;: &amp;quot;2026-12-24T06:24:04.359040Z&amp;quot;, &amp;quot;level&amp;quot;: &amp;quot;INFO&amp;quot;, &amp;quot;logger&amp;quot;: &amp;quot;httpx&amp;quot;, &amp;quot;message&amp;quot;: &amp;quot;HTTP Request: GET http://testserver/api/v1/inventory \\&amp;quot;HTTP/1.1 401 Unauthorized\\&amp;quot;&amp;quot;, &amp;quot;request_id&amp;quot;: null}\n{&amp;quot;timestamp&amp;quot;: &amp;quot;2026-12-24T06:24:04.370232Z&amp;quot;, &amp;quot;level&amp;quot;: &amp;quot;WARNING&amp;quot;, &amp;quot;logger&amp;quot;: &amp;quot;app.core.error_handlers&amp;quot;, &amp;quot;message&amp;quot;: &amp;quot;Domain exception handled&amp;quot;, &amp;quot;request_id&amp;quot;: &amp;quot;21d9e3cb-82ca-4a93-a62a-cd3d7ce697c0&amp;quot;, &amp;quot;operation&amp;quot;: &amp;quot;/api/v1/inventory&amp;quot;, &amp;quot;outcome&amp;quot;: &amp;quot;rejected&amp;quot;, &amp;quot;error_code&amp;quot;: &amp;quot;AUTHENTICATION_REQUIRED&amp;quot;}\n{&amp;quot;timestamp&amp;quot;: &amp;quot;2026-12-24T06:24:04.371521Z&amp;quot;, &amp;quot;level&amp;quot;: &amp;quot;INFO&amp;quot;, &amp;quot;logger&amp;quot;: &amp;quot;httpx&amp;quot;, &amp;quot;message&amp;quot;: &amp;quot;HTTP Request: GET http://testserver/api/v1/inventory \\&amp;quot;HTTP/1.1 401 Unauthorized\\&amp;quot;&amp;quot;, &amp;quot;request_id&amp;quot;: null}\n\n------------------------------ Captured log call -------------------------------\nWARNING  app.core.error_handlers:error_handlers.py:61 Domain exception handled\nINFO     httpx:_client.py:1025 HTTP Request: GET http://testserver/api/v1/inventory &amp;quot;HTTP/1.1 401 Unauthorized&amp;quot;\nWARNING  app.core.error_handlers:error_handlers.py:61 Domain exception handled\nINFO     httpx:_client.py:1025 HTTP Request: GET http://testserver/api/v1/inventory &amp;quot;HTTP/1.1 401 Unauthorized&amp;quot;\nWARNING  app.core.error_handlers:error_handlers.py:61 Domain exception handled\nINFO     httpx:_client.py:1025 HTTP Request: GET http://testserver/api/v1/inventory &amp;quot;HTTP/1.1 401 Unauthorized&amp;quot;\n\n&#34;}], &#34;tests/security/test_authentication.py::test_admin_can_provision_and_deactivate_user_and_password_hash_hidden&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/security/test_authentication.py::test_admin_can_provision_and_deactivate_user_and_password_hash_hidden&#34;, &#34;duration&#34;: &#34;354 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/security/test_authentication.py::test_admin_can_provision_and_deactivate_user_and_password_hash_hidden&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;354 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;----------------------------- Captured stdout call -----------------------------\n{&amp;quot;timestamp&amp;quot;: &amp;quot;2026-12-24T06:24:04.696717Z&amp;quot;, &amp;quot;level&amp;quot;: &amp;quot;INFO&amp;quot;, &amp;quot;logger&amp;quot;: &amp;quot;app.services.audit_service&amp;quot;, &amp;quot;message&amp;quot;: &amp;quot;Security audit event&amp;quot;, &amp;quot;request_id&amp;quot;: &amp;quot;0cd4fc89-76f2-479a-bb1a-de2b644e5a0d&amp;quot;, &amp;quot;operation&amp;quot;: &amp;quot;users.create&amp;quot;, &amp;quot;actor_id&amp;quot;: &amp;quot;8f61237a-d3b4-482d-9db0-ad60b1f96df8&amp;quot;, &amp;quot;actor_role&amp;quot;: &amp;quot;ADMIN&amp;quot;, &amp;quot;resource_type&amp;quot;: &amp;quot;user&amp;quot;, &amp;quot;resource_id&amp;quot;: &amp;quot;3c068d38-9ce4-48db-88f4-9226b877929c&amp;quot;, &amp;quot;outcome&amp;quot;: &amp;quot;succeeded&amp;quot;}\n{&amp;quot;timestamp&amp;quot;: &amp;quot;2026-12-24T06:24:04.698734Z&amp;quot;, &amp;quot;level&amp;quot;: &amp;quot;INFO&amp;quot;, &amp;quot;logger&amp;quot;: &amp;quot;httpx&amp;quot;, &amp;quot;message&amp;quot;: &amp;quot;HTTP Request: POST http://testserver/api/v1/users \\&amp;quot;HTTP/1.1 201 Created\\&amp;quot;&amp;quot;, &amp;quot;request_id&amp;quot;: null}\n{&amp;quot;timestamp&amp;quot;: &amp;quot;2026-12-24T06:24:04.712306Z&amp;quot;, &amp;quot;level&amp;quot;: &amp;quot;INFO&amp;quot;, &amp;quot;logger&amp;quot;: &amp;quot;app.services.audit_service&amp;quot;, &amp;quot;message&amp;quot;: &amp;quot;Security audit event&amp;quot;, &amp;quot;request_id&amp;quot;: &amp;quot;d589b6eb-994e-4531-a846-842cfc18d0c5&amp;quot;, &amp;quot;operation&amp;quot;: &amp;quot;users.update&amp;quot;, &amp;quot;actor_id&amp;quot;: &amp;quot;8f61237a-d3b4-482d-9db0-ad60b1f96df8&amp;quot;, &amp;quot;actor_role&amp;quot;: &amp;quot;ADMIN&amp;quot;, &amp;quot;resource_type&amp;quot;: &amp;quot;user&amp;quot;, &amp;quot;resource_id&amp;quot;: &amp;quot;3c068d38-9ce4-48db-88f4-9226b877929c&amp;quot;, &amp;quot;outcome&amp;quot;: &amp;quot;succeeded&amp;quot;}\n{&amp;quot;timestamp&amp;quot;: &amp;quot;2026-12-24T06:24:04.714332Z&amp;quot;, &amp;quot;level&amp;quot;: &amp;quot;INFO&amp;quot;, &amp;quot;logger&amp;quot;: &amp;quot;httpx&amp;quot;, &amp;quot;message&amp;quot;: &amp;quot;HTTP Request: PATCH http://testserver/api/v1/users/3c068d38-9ce4-48db-88f4-9226b877929c \\&amp;quot;HTTP/1.1 200 OK\\&amp;quot;&amp;quot;, &amp;quot;request_id&amp;quot;: null}\n{&amp;quot;timestamp&amp;quot;: &amp;quot;2026-12-24T06:24:04.727187Z&amp;quot;, &amp;quot;level&amp;quot;: &amp;quot;WARNING&amp;quot;, &amp;quot;logger&amp;quot;: &amp;quot;app.core.error_handlers&amp;quot;, &amp;quot;message&amp;quot;: &amp;quot;Domain exception handled&amp;quot;, &amp;quot;request_id&amp;quot;: &amp;quot;7b21477e-3db7-4266-8652-b5663d85fd62&amp;quot;, &amp;quot;operation&amp;quot;: &amp;quot;/api/v1/auth/me&amp;quot;, &amp;quot;outcome&amp;quot;: &amp;quot;rejected&amp;quot;, &amp;quot;error_code&amp;quot;: &amp;quot;AUTHENTICATION_REQUIRED&amp;quot;}\n{&amp;quot;timestamp&amp;quot;: &amp;quot;2026-12-24T06:24:04.729479Z&amp;quot;, &amp;quot;level&amp;quot;: &amp;quot;INFO&amp;quot;, &amp;quot;logger&amp;quot;: &amp;quot;httpx&amp;quot;, &amp;quot;message&amp;quot;: &amp;quot;HTTP Request: GET http://testserver/api/v1/auth/me \\&amp;quot;HTTP/1.1 401 Unauthorized\\&amp;quot;&amp;quot;, &amp;quot;request_id&amp;quot;: null}\n\n------------------------------ Captured log call -------------------------------\nINFO     app.services.audit_service:audit_service.py:67 Security audit event\nINFO     httpx:_client.py:1025 HTTP Request: POST http://testserver/api/v1/users &amp;quot;HTTP/1.1 201 Created&amp;quot;\nINFO     app.services.audit_service:audit_service.py:67 Security audit event\nINFO     httpx:_client.py:1025 HTTP Request: PATCH http://testserver/api/v1/users/3c068d38-9ce4-48db-88f4-9226b877929c &amp;quot;HTTP/1.1 200 OK&amp;quot;\nWARNING  app.core.error_handlers:error_handlers.py:61 Domain exception handled\nINFO     httpx:_client.py:1025 HTTP Request: GET http://testserver/api/v1/auth/me &amp;quot;HTTP/1.1 401 Unauthorized&amp;quot;\n\n&#34;}], &#34;tests/security/test_rate_limiter_and_security_units.py::test_api_rate_limit_and_redis_failure_modes&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/security/test_rate_limiter_and_security_units.py::test_api_rate_limit_and_redis_failure_modes&#34;, &#34;duration&#34;: &#34;9 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/security/test_rate_limiter_and_security_units.py::test_api_rate_limit_and_redis_failure_modes&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;9 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;----------------------------- Captured stdout call -----------------------------\n{&amp;quot;timestamp&amp;quot;: &amp;quot;2026-12-24T06:24:04.748917Z&amp;quot;, &amp;quot;level&amp;quot;: &amp;quot;ERROR&amp;quot;, &amp;quot;logger&amp;quot;: &amp;quot;app.security.rate_limiter&amp;quot;, &amp;quot;message&amp;quot;: &amp;quot;Redis unavailable during API rate-limit check&amp;quot;, &amp;quot;request_id&amp;quot;: null, &amp;quot;operation&amp;quot;: &amp;quot;api_rate_limit&amp;quot;, &amp;quot;outcome&amp;quot;: &amp;quot;error&amp;quot;}\n{&amp;quot;timestamp&amp;quot;: &amp;quot;2026-12-24T06:24:04.749598Z&amp;quot;, &amp;quot;level&amp;quot;: &amp;quot;WARNING&amp;quot;, &amp;quot;logger&amp;quot;: &amp;quot;app.security.rate_limiter&amp;quot;, &amp;quot;message&amp;quot;: &amp;quot;Unable to clear account failure counter after login&amp;quot;, &amp;quot;request_id&amp;quot;: null, &amp;quot;operation&amp;quot;: &amp;quot;login_rate_limit_reset&amp;quot;, &amp;quot;outcome&amp;quot;: &amp;quot;error&amp;quot;}\n{&amp;quot;timestamp&amp;quot;: &amp;quot;2026-12-24T06:24:04.749970Z&amp;quot;, &amp;quot;level&amp;quot;: &amp;quot;ERROR&amp;quot;, &amp;quot;logger&amp;quot;: &amp;quot;app.security.rate_limiter&amp;quot;, &amp;quot;message&amp;quot;: &amp;quot;Redis unavailable while revoking JWT&amp;quot;, &amp;quot;request_id&amp;quot;: null, &amp;quot;operation&amp;quot;: &amp;quot;jwt_revoke&amp;quot;, &amp;quot;outcome&amp;quot;: &amp;quot;error&amp;quot;}\n\n------------------------------ Captured log call -------------------------------\nERROR    app.security.rate_limiter:rate_limiter.py:148 Redis unavailable during API rate-limit check\nWARNING  app.security.rate_limiter:rate_limiter.py:130 Unable to clear account failure counter after login\nERROR    app.security.rate_limiter:rate_limiter.py:163 Redis unavailable while revoking JWT\n\n&#34;}], &#34;tests/security/test_rate_limiter_and_security_units.py::test_jwt_edge_cases_reject_disallowed_alg_type_and_bad_sub&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/security/test_rate_limiter_and_security_units.py::test_jwt_edge_cases_reject_disallowed_alg_type_and_bad_sub&#34;, &#34;duration&#34;: &#34;308 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/security/test_rate_limiter_and_security_units.py::test_jwt_edge_cases_reject_disallowed_alg_type_and_bad_sub&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;308 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}], &#34;tests/security/test_rate_limiter_and_security_units.py::test_password_policy_unknown_role_and_metadata_redaction&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/security/test_rate_limiter_and_security_units.py::test_password_policy_unknown_role_and_metadata_redaction&#34;, &#34;duration&#34;: &#34;316 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/security/test_rate_limiter_and_security_units.py::test_password_policy_unknown_role_and_metadata_redaction&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;316 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;No log output captured.&#34;}]}, &#34;renderCollapsed&#34;: [&#34;passed&#34;], &#34;initialSort&#34;: &#34;result&#34;, &#34;title&#34;: &#34;test-report.html&#34;}"></div>
+    <script>
+      (function(){function r(e,n,t){function o(i,f){if(!n[i]){if(!e[i]){var c="function"==typeof require&&require;if(!f&&c)return c(i,!0);if(u)return u(i,!0);var a=new Error("Cannot find module '"+i+"'");throw a.code="MODULE_NOT_FOUND",a}var p=n[i]={exports:{}};e[i][0].call(p.exports,function(r){var n=e[i][1][r];return o(n||r)},p,p.exports,r,e,n,t)}return n[i].exports}for(var u="function"==typeof require&&require,i=0;i<t.length;i++)o(t[i]);return o}return r})()({1:[function(require,module,exports){
+const { getCollapsedCategory, setCollapsedIds } = require('./storage.js')
+
+class DataManager {
+    setManager(data) {
+        const collapsedCategories = [...getCollapsedCategory(data.renderCollapsed)]
+        const collapsedIds = []
+        const tests = Object.values(data.tests).flat().map((test, index) => {
+            const collapsed = collapsedCategories.includes(test.result.toLowerCase())
+            const id = `test_${index}`
+            if (collapsed) {
+                collapsedIds.push(id)
+            }
+            return {
+                ...test,
+                id,
+                collapsed,
+            }
+        })
+        const dataBlob = { ...data, tests }
+        this.data = { ...dataBlob }
+        this.renderData = { ...dataBlob }
+        setCollapsedIds(collapsedIds)
+    }
+
+    get allData() {
+        return { ...this.data }
+    }
+
+    resetRender() {
+        this.renderData = { ...this.data }
+    }
+
+    setRender(data) {
+        this.renderData.tests = [...data]
+    }
+
+    toggleCollapsedItem(id) {
+        this.renderData.tests = this.renderData.tests.map((test) =>
+            test.id === id ? { ...test, collapsed: !test.collapsed } : test,
+        )
+    }
+
+    set allCollapsed(collapsed) {
+        this.renderData = { ...this.renderData, tests: [...this.renderData.tests.map((test) => (
+            { ...test, collapsed }
+        ))] }
+    }
+
+    get testSubset() {
+        return [...this.renderData.tests]
+    }
+
+    get environment() {
+        return this.renderData.environment
+    }
+
+    get initialSort() {
+        return this.data.initialSort
+    }
+}
+
+module.exports = {
+    manager: new DataManager(),
+}
+
+},{"./storage.js":8}],2:[function(require,module,exports){
+const mediaViewer = require('./mediaviewer.js')
+const templateEnvRow = document.getElementById('template_environment_row')
+const templateResult = document.getElementById('template_results-table__tbody')
+
+function htmlToElements(html) {
+    const temp = document.createElement('template')
+    temp.innerHTML = html
+    return temp.content.childNodes
+}
+
+const find = (selector, elem) => {
+    if (!elem) {
+        elem = document
+    }
+    return elem.querySelector(selector)
+}
+
+const findAll = (selector, elem) => {
+    if (!elem) {
+        elem = document
+    }
+    return [...elem.querySelectorAll(selector)]
+}
+
+const dom = {
+    getStaticRow: (key, value) => {
+        const envRow = templateEnvRow.content.cloneNode(true)
+        const isObj = typeof value === 'object' && value !== null
+        const values = isObj ? Object.keys(value).map((k) => `${k}: ${value[k]}`) : null
+
+        const valuesElement = htmlToElements(
+            values ? `<ul>${values.map((val) => `<li>${val}</li>`).join('')}<ul>` : `<div>${value}</div>`)[0]
+        const td = findAll('td', envRow)
+        td[0].textContent = key
+        td[1].appendChild(valuesElement)
+
+        return envRow
+    },
+    getResultTBody: ({ testId, id, log, extras, resultsTableRow, tableHtml, result, collapsed }) => {
+        const resultBody = templateResult.content.cloneNode(true)
+        resultBody.querySelector('tbody').classList.add(result.toLowerCase())
+        resultBody.querySelector('tbody').id = testId
+        resultBody.querySelector('.collapsible').dataset.id = id
+
+        resultsTableRow.forEach((html) => {
+            const t = document.createElement('template')
+            t.innerHTML = html
+            resultBody.querySelector('.collapsible').appendChild(t.content)
+        })
+
+        if (log) {
+            // Wrap lines starting with "E" with span.error to color those lines red
+            const wrappedLog = log.replace(/^E.*$/gm, (match) => `<span class="error">${match}</span>`)
+            resultBody.querySelector('.log').innerHTML = wrappedLog
+        } else {
+            resultBody.querySelector('.log').remove()
+        }
+
+        if (collapsed) {
+            resultBody.querySelector('.collapsible > .col-result')?.classList.add('collapsed')
+            resultBody.querySelector('.extras-row').classList.add('hidden')
+        } else {
+            resultBody.querySelector('.collapsible > .col-result')?.classList.remove('collapsed')
+        }
+
+        const media = []
+        extras?.forEach(({ name, format_type, content }) => {
+            if (['image', 'video'].includes(format_type)) {
+                media.push({ path: content, name, format_type })
+            }
+
+            if (format_type === 'html') {
+                resultBody.querySelector('.extraHTML').insertAdjacentHTML('beforeend', `<div>${content}</div>`)
+            }
+        })
+        mediaViewer.setup(resultBody, media)
+
+        // Add custom html from the pytest_html_results_table_html hook
+        tableHtml?.forEach((item) => {
+            resultBody.querySelector('td[class="extra"]').insertAdjacentHTML('beforeend', item)
+        })
+
+        return resultBody
+    },
+}
+
+module.exports = {
+    dom,
+    htmlToElements,
+    find,
+    findAll,
+}
+
+},{"./mediaviewer.js":6}],3:[function(require,module,exports){
+const { manager } = require('./datamanager.js')
+const { doSort } = require('./sort.js')
+const storageModule = require('./storage.js')
+
+const getFilteredSubSet = (filter) =>
+    manager.allData.tests.filter(({ result }) => filter.includes(result.toLowerCase()))
+
+const doInitFilter = () => {
+    const currentFilter = storageModule.getVisible()
+    const filteredSubset = getFilteredSubSet(currentFilter)
+    manager.setRender(filteredSubset)
+}
+
+const doFilter = (type, show) => {
+    if (show) {
+        storageModule.showCategory(type)
+    } else {
+        storageModule.hideCategory(type)
+    }
+
+    const currentFilter = storageModule.getVisible()
+    const filteredSubset = getFilteredSubSet(currentFilter)
+    manager.setRender(filteredSubset)
+
+    const sortColumn = storageModule.getSort()
+    doSort(sortColumn, true)
+}
+
+module.exports = {
+    doFilter,
+    doInitFilter,
+}
+
+},{"./datamanager.js":1,"./sort.js":7,"./storage.js":8}],4:[function(require,module,exports){
+const { redraw, bindEvents, renderStatic } = require('./main.js')
+const { doInitFilter } = require('./filter.js')
+const { doInitSort } = require('./sort.js')
+const { manager } = require('./datamanager.js')
+const data = JSON.parse(document.getElementById('data-container').dataset.jsonblob)
+
+function init() {
+    manager.setManager(data)
+    doInitFilter()
+    doInitSort()
+    renderStatic()
+    redraw()
+    bindEvents()
+}
+
+init()
+
+},{"./datamanager.js":1,"./filter.js":3,"./main.js":5,"./sort.js":7}],5:[function(require,module,exports){
+const { dom, find, findAll } = require('./dom.js')
+const { manager } = require('./datamanager.js')
+const { doSort } = require('./sort.js')
+const { doFilter } = require('./filter.js')
+const {
+    getVisible,
+    getCollapsedIds,
+    setCollapsedIds,
+    getSort,
+    getSortDirection,
+    possibleFilters,
+} = require('./storage.js')
+
+const removeChildren = (node) => {
+    while (node.firstChild) {
+        node.removeChild(node.firstChild)
+    }
+}
+
+const renderStatic = () => {
+    const renderEnvironmentTable = () => {
+        const environment = manager.environment
+        const rows = Object.keys(environment).map((key) => dom.getStaticRow(key, environment[key]))
+        const table = document.getElementById('environment')
+        removeChildren(table)
+        rows.forEach((row) => table.appendChild(row))
+    }
+    renderEnvironmentTable()
+}
+
+const addItemToggleListener = (elem) => {
+    elem.addEventListener('click', ({ target }) => {
+        const id = target.parentElement.dataset.id
+        manager.toggleCollapsedItem(id)
+
+        const collapsedIds = getCollapsedIds()
+        if (collapsedIds.includes(id)) {
+            const updated = collapsedIds.filter((item) => item !== id)
+            setCollapsedIds(updated)
+        } else {
+            collapsedIds.push(id)
+            setCollapsedIds(collapsedIds)
+        }
+        redraw()
+    })
+}
+
+const renderContent = (tests) => {
+    const sortAttr = getSort(manager.initialSort)
+    const sortAsc = JSON.parse(getSortDirection())
+    const rows = tests.map(dom.getResultTBody)
+    const table = document.getElementById('results-table')
+    const tableHeader = document.getElementById('results-table-head')
+
+    const newTable = document.createElement('table')
+    newTable.id = 'results-table'
+
+    // remove all sorting classes and set the relevant
+    findAll('.sortable', tableHeader).forEach((elem) => elem.classList.remove('asc', 'desc'))
+    tableHeader.querySelector(`.sortable[data-column-type="${sortAttr}"]`)?.classList.add(sortAsc ? 'desc' : 'asc')
+    newTable.appendChild(tableHeader)
+
+    if (!rows.length) {
+        const emptyTable = document.getElementById('template_results-table__body--empty').content.cloneNode(true)
+        newTable.appendChild(emptyTable)
+    } else {
+        rows.forEach((row) => {
+            if (!!row) {
+                findAll('.collapsible td:not(.col-links', row).forEach(addItemToggleListener)
+                find('.logexpander', row).addEventListener('click',
+                    (evt) => evt.target.parentNode.classList.toggle('expanded'),
+                )
+                newTable.appendChild(row)
+            }
+        })
+    }
+
+    table.replaceWith(newTable)
+}
+
+const renderDerived = () => {
+    const currentFilter = getVisible()
+    possibleFilters.forEach((result) => {
+        const input = document.querySelector(`input[data-test-result="${result}"]`)
+        input.checked = currentFilter.includes(result)
+    })
+}
+
+const bindEvents = () => {
+    const filterColumn = (evt) => {
+        const { target: element } = evt
+        const { testResult } = element.dataset
+
+        doFilter(testResult, element.checked)
+        const collapsedIds = getCollapsedIds()
+        const updated = manager.renderData.tests.map((test) => {
+            return {
+                ...test,
+                collapsed: collapsedIds.includes(test.id),
+            }
+        })
+        manager.setRender(updated)
+        redraw()
+    }
+
+    const header = document.getElementById('environment-header')
+    header.addEventListener('click', () => {
+        const table = document.getElementById('environment')
+        table.classList.toggle('hidden')
+        header.classList.toggle('collapsed')
+    })
+
+    findAll('input[name="filter_checkbox"]').forEach((elem) => {
+        elem.addEventListener('click', filterColumn)
+    })
+
+    findAll('.sortable').forEach((elem) => {
+        elem.addEventListener('click', (evt) => {
+            const { target: element } = evt
+            const { columnType } = element.dataset
+            doSort(columnType)
+            redraw()
+        })
+    })
+
+    document.getElementById('show_all_details').addEventListener('click', () => {
+        manager.allCollapsed = false
+        setCollapsedIds([])
+        redraw()
+    })
+    document.getElementById('hide_all_details').addEventListener('click', () => {
+        manager.allCollapsed = true
+        const allIds = manager.renderData.tests.map((test) => test.id)
+        setCollapsedIds(allIds)
+        redraw()
+    })
+}
+
+const redraw = () => {
+    const { testSubset } = manager
+
+    renderContent(testSubset)
+    renderDerived()
+}
+
+module.exports = {
+    redraw,
+    bindEvents,
+    renderStatic,
+}
+
+},{"./datamanager.js":1,"./dom.js":2,"./filter.js":3,"./sort.js":7,"./storage.js":8}],6:[function(require,module,exports){
+class MediaViewer {
+    constructor(assets) {
+        this.assets = assets
+        this.index = 0
+    }
+
+    nextActive() {
+        this.index = this.index === this.assets.length - 1 ? 0 : this.index + 1
+        return [this.activeFile, this.index]
+    }
+
+    prevActive() {
+        this.index = this.index === 0 ? this.assets.length - 1 : this.index -1
+        return [this.activeFile, this.index]
+    }
+
+    get currentIndex() {
+        return this.index
+    }
+
+    get activeFile() {
+        return this.assets[this.index]
+    }
+}
+
+
+const setup = (resultBody, assets) => {
+    if (!assets.length) {
+        resultBody.querySelector('.media').classList.add('hidden')
+        return
+    }
+
+    const mediaViewer = new MediaViewer(assets)
+    const container = resultBody.querySelector('.media-container')
+    const leftArrow = resultBody.querySelector('.media-container__nav--left')
+    const rightArrow = resultBody.querySelector('.media-container__nav--right')
+    const mediaName = resultBody.querySelector('.media__name')
+    const counter = resultBody.querySelector('.media__counter')
+    const imageEl = resultBody.querySelector('img')
+    const sourceEl = resultBody.querySelector('source')
+    const videoEl = resultBody.querySelector('video')
+
+    const setImg = (media, index) => {
+        if (media?.format_type === 'image') {
+            imageEl.src = media.path
+
+            imageEl.classList.remove('hidden')
+            videoEl.classList.add('hidden')
+        } else if (media?.format_type === 'video') {
+            sourceEl.src = media.path
+
+            videoEl.classList.remove('hidden')
+            imageEl.classList.add('hidden')
+        }
+
+        mediaName.innerText = media?.name
+        counter.innerText = `${index + 1} / ${assets.length}`
+    }
+    setImg(mediaViewer.activeFile, mediaViewer.currentIndex)
+
+    const moveLeft = () => {
+        const [media, index] = mediaViewer.prevActive()
+        setImg(media, index)
+    }
+    const doRight = () => {
+        const [media, index] = mediaViewer.nextActive()
+        setImg(media, index)
+    }
+    const openImg = () => {
+        window.open(mediaViewer.activeFile.path, '_blank')
+    }
+    if (assets.length === 1) {
+        container.classList.add('media-container--fullscreen')
+    } else {
+        leftArrow.addEventListener('click', moveLeft)
+        rightArrow.addEventListener('click', doRight)
+    }
+    imageEl.addEventListener('click', openImg)
+}
+
+module.exports = {
+    setup,
+}
+
+},{}],7:[function(require,module,exports){
+const { manager } = require('./datamanager.js')
+const storageModule = require('./storage.js')
+
+const genericSort = (list, key, ascending, customOrder) => {
+    let sorted
+    if (customOrder) {
+        sorted = list.sort((a, b) => {
+            const aValue = a.result.toLowerCase()
+            const bValue = b.result.toLowerCase()
+
+            const aIndex = customOrder.findIndex((item) => item.toLowerCase() === aValue)
+            const bIndex = customOrder.findIndex((item) => item.toLowerCase() === bValue)
+
+            // Compare the indices to determine the sort order
+            return aIndex - bIndex
+        })
+    } else {
+        sorted = list.sort((a, b) => a[key] === b[key] ? 0 : a[key] > b[key] ? 1 : -1)
+    }
+
+    if (ascending) {
+        sorted.reverse()
+    }
+    return sorted
+}
+
+const durationSort = (list, ascending) => {
+    const parseDuration = (duration) => {
+        if (duration.includes(':')) {
+            // If it's in the format "HH:mm:ss"
+            const [hours, minutes, seconds] = duration.split(':').map(Number)
+            return (hours * 3600 + minutes * 60 + seconds) * 1000
+        } else {
+            // If it's in the format "nnn ms"
+            return parseInt(duration)
+        }
+    }
+    const sorted = list.sort((a, b) => parseDuration(a['duration']) - parseDuration(b['duration']))
+    if (ascending) {
+        sorted.reverse()
+    }
+    return sorted
+}
+
+const doInitSort = () => {
+    const type = storageModule.getSort(manager.initialSort)
+    const ascending = storageModule.getSortDirection()
+    const list = manager.testSubset
+    const initialOrder = ['Error', 'Failed', 'Rerun', 'XFailed', 'XPassed', 'Skipped', 'Passed']
+
+    storageModule.setSort(type)
+    storageModule.setSortDirection(ascending)
+
+    if (type?.toLowerCase() === 'original') {
+        manager.setRender(list)
+    } else {
+        let sortedList
+        switch (type) {
+        case 'duration':
+            sortedList = durationSort(list, ascending)
+            break
+        case 'result':
+            sortedList = genericSort(list, type, ascending, initialOrder)
+            break
+        default:
+            sortedList = genericSort(list, type, ascending)
+            break
+        }
+        manager.setRender(sortedList)
+    }
+}
+
+const doSort = (type, skipDirection) => {
+    const newSortType = storageModule.getSort(manager.initialSort) !== type
+    const currentAsc = storageModule.getSortDirection()
+    let ascending
+    if (skipDirection) {
+        ascending = currentAsc
+    } else {
+        ascending = newSortType ? false : !currentAsc
+    }
+    storageModule.setSort(type)
+    storageModule.setSortDirection(ascending)
+
+    const list = manager.testSubset
+    const sortedList = type === 'duration' ? durationSort(list, ascending) : genericSort(list, type, ascending)
+    manager.setRender(sortedList)
+}
+
+module.exports = {
+    doInitSort,
+    doSort,
+}
+
+},{"./datamanager.js":1,"./storage.js":8}],8:[function(require,module,exports){
+const possibleFilters = [
+    'passed',
+    'skipped',
+    'failed',
+    'error',
+    'xfailed',
+    'xpassed',
+    'rerun',
+]
+
+const getVisible = () => {
+    const url = new URL(window.location.href)
+    const settings = new URLSearchParams(url.search).get('visible')
+    const lower = (item) => {
+        const lowerItem = item.toLowerCase()
+        if (possibleFilters.includes(lowerItem)) {
+            return lowerItem
+        }
+        return null
+    }
+    return settings === null ?
+        possibleFilters :
+        [...new Set(settings?.split(',').map(lower).filter((item) => item))]
+}
+
+const hideCategory = (categoryToHide) => {
+    const url = new URL(window.location.href)
+    const visibleParams = new URLSearchParams(url.search).get('visible')
+    const currentVisible = visibleParams ? visibleParams.split(',') : [...possibleFilters]
+    const settings = [...new Set(currentVisible)].filter((f) => f !== categoryToHide).join(',')
+
+    url.searchParams.set('visible', settings)
+    window.history.pushState({}, null, unescape(url.href))
+}
+
+const showCategory = (categoryToShow) => {
+    if (typeof window === 'undefined') {
+        return
+    }
+    const url = new URL(window.location.href)
+    const currentVisible = new URLSearchParams(url.search).get('visible')?.split(',').filter(Boolean) ||
+        [...possibleFilters]
+    const settings = [...new Set([categoryToShow, ...currentVisible])]
+    const noFilter = possibleFilters.length === settings.length || !settings.length
+
+    noFilter ? url.searchParams.delete('visible') : url.searchParams.set('visible', settings.join(','))
+    window.history.pushState({}, null, unescape(url.href))
+}
+
+const getSort = (initialSort) => {
+    const url = new URL(window.location.href)
+    let sort = new URLSearchParams(url.search).get('sort')
+    if (!sort) {
+        sort = initialSort || 'result'
+    }
+    return sort
+}
+
+const setSort = (type) => {
+    const url = new URL(window.location.href)
+    url.searchParams.set('sort', type)
+    window.history.pushState({}, null, unescape(url.href))
+}
+
+const getCollapsedCategory = (renderCollapsed) => {
+    let categories
+    if (typeof window !== 'undefined') {
+        const url = new URL(window.location.href)
+        const collapsedItems = new URLSearchParams(url.search).get('collapsed')
+        switch (true) {
+        case !renderCollapsed && collapsedItems === null:
+            categories = ['passed']
+            break
+        case collapsedItems?.length === 0 || /^["']{2}$/.test(collapsedItems):
+            categories = []
+            break
+        case /^all$/.test(collapsedItems) || collapsedItems === null && /^all$/.test(renderCollapsed):
+            categories = [...possibleFilters]
+            break
+        default:
+            categories = collapsedItems?.split(',').map((item) => item.toLowerCase()) || renderCollapsed
+            break
+        }
+    } else {
+        categories = []
+    }
+    return categories
+}
+
+const getSortDirection = () => JSON.parse(sessionStorage.getItem('sortAsc')) || false
+const setSortDirection = (ascending) => sessionStorage.setItem('sortAsc', ascending)
+
+const getCollapsedIds = () => JSON.parse(sessionStorage.getItem('collapsedIds')) || []
+const setCollapsedIds = (list) => sessionStorage.setItem('collapsedIds', JSON.stringify(list))
+
+module.exports = {
+    getVisible,
+    hideCategory,
+    showCategory,
+    getCollapsedIds,
+    setCollapsedIds,
+    getSort,
+    setSort,
+    getSortDirection,
+    setSortDirection,
+    getCollapsedCategory,
+    possibleFilters,
+}
+
+},{}]},{},[4]);
+    </script>
+  </footer>
+  </body>
+</html>

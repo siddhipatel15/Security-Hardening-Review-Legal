@@ -1,34 +1,38 @@
-# Python
-__pycache__/
-*.py[cod]
-*$py.class
-*.so
-.Python
+# Secrets and local environment
+.env
+.env.local
+.env.production
+*.pem
+*.key
+*.crt
+backups/
+*.sql.gz
+
+# Python / virtualenv / caches
 .venv/
 venv/
-env/
+__pycache__/
+*.py[cod]
 .pytest_cache/
 .ruff_cache/
 .mypy_cache/
 .coverage
 htmlcov/
 
-# Environment & secrets
-.env
-.env.local
-*.pem
-*.key
-
-# Celery
-celerybeat-schedule*
-celerybeat.pid
-
-# Generated reports (keep .gitkeep)
-reports/*
-!reports/.gitkeep
-
-# IDE / OS
-.vscode/
-.idea/
+# OS / IDE
 .DS_Store
 Thumbs.db
+.vscode/
+.idea/
+
+# Keep sanitized internship evidence reports under reports/
+!reports/
+!reports/before/**
+!reports/after/**
+!reports/security/**
+!reports/tests/**
+!reports/performance/**
+!reports/deployment/**
+reports/unsanitized/
+reports/*.tmp
+_openapi_export_unused.db

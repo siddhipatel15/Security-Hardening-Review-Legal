@@ -1,0 +1,10 @@
+flowchart TD
+    T[Rollback Trigger: 5xx Spike / Failed /ready / Auth Regression] --> D{Decision Authority Approves}
+    D --> C{Schema Change Backward Compatible?}
+    C -- Yes --> SW[Deploy Previous Approved Image Digest]
+    C -- No --> BK[Assess Forward-Fix vs Isolated DB Restore]
+    SW --> VER[Verify /health, /ready, Smoke Tests, Metrics]
+    BK --> VER
+    VER --> OK{System Healthy?}
+    OK -- Yes --> INC[Record Incident & Post-Mortem]
+    OK -- No --> ESC[Escalate to Senior Engineering & Hold Traffic]
