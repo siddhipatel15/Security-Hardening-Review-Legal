@@ -39,7 +39,7 @@ jobs:
           pip-audit -r requirements.txt --no-deps --disable-pip -f cyclonedx-json -o reports/security/sbom.cdx.json
 
       - name: Run Gitleaks secret scan
-        uses: gitleaks/gitleaks-action@cb7149a9660a70f6f83682e466be26c4b0e64015 # v2.3.7
+        uses: gitleaks/gitleaks-action@83373cf2f8c4db6e24b41c1a9b086bb9619e9cd3 # v2.3.7
         env:
           GITLEAKS_CONFIG: .gitleaks.toml
           GITLEAKS_ENABLE_UPLOAD_ARTIFACT: true
@@ -48,7 +48,7 @@ jobs:
         run: docker build -t lexshield:${{ github.sha }} .
 
       - name: Run Trivy filesystem and image scan (fail on CRITICAL/HIGH)
-        uses: aquasecurity/trivy-action@6c175e9c4083a928edd232bb5438b479578c798e # 0.28.0
+        uses: aquasecurity/trivy-action@915b19bbe73b92a6cf82a1bc12b087c9a19a5fe2 # v0.28.0
         with:
           scan-type: fs
           scan-ref: .
@@ -58,7 +58,7 @@ jobs:
           exit-code: "1"
 
       - name: Run Trivy image scan
-        uses: aquasecurity/trivy-action@6c175e9c4083a928edd232bb5438b479578c798e # 0.28.0
+        uses: aquasecurity/trivy-action@915b19bbe73b92a6cf82a1bc12b087c9a19a5fe2 # v0.28.0
         with:
           scan-type: image
           image-ref: lexshield:${{ github.sha }}
