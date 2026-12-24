@@ -1,0 +1,10 @@
+flowchart LR
+    PR[Push / Pull Request] --> CI[ci.yml: Ruff, Mypy, Migrate, Pytest]
+    PR --> SEC[security.yml: Bandit, pip-audit, Gitleaks, Trivy, SBOM]
+    CI --> BLD[build.yml: Docker Build & SHA Tag + Digest]
+    SEC --> BLD
+    BLD --> GATE{Protected Environment Approval}
+    GATE -- Approved --> DEP[deploy.yml: Pull Digest, Migrate, Rolling Start]
+    DEP --> SMK[Health /ready & Smoke Tests]
+    SMK -- Pass --> LIVE[Release Active + Metadata Saved]
+    SMK -- Fail --> RB[Rollback to Previous Approved Digest]

@@ -1,0 +1,10 @@
+flowchart LR
+    API1[FastAPI Replica 1 /metrics] --> P[Prometheus Scraper]
+    API2[FastAPI Replica 2 /metrics] --> P
+    P --> R[Alert Rules Evaluation]
+    R --> AM[Alertmanager]
+    P --> G[Grafana Dashboards]
+    API1 --> LOG[Structured JSON Logs + Redaction]
+    API2 --> LOG
+    API1 --> AUD[(audit_logs Table)]
+    API2 --> AUD

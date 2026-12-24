@@ -1,0 +1,66 @@
+erDiagram
+    USERS {
+        uuid id PK
+        string email UK
+        string full_name
+        string password_hash
+        string role
+        boolean is_active
+        string employee_reference UK
+        datetime created_at
+        datetime updated_at
+    }
+    INVENTORY {
+        uuid id PK
+        string sku UK
+        string name
+        text description
+        string category
+        int total_stock
+        int reserved_stock
+        datetime created_at
+        datetime updated_at
+    }
+    ORDERS {
+        uuid id PK
+        string order_reference UK
+        string employee_reference
+        uuid owner_user_id FK
+        string status
+        datetime created_at
+        datetime updated_at
+    }
+    RESERVATIONS {
+        uuid id PK
+        uuid order_id FK,UK
+        uuid inventory_id FK
+        uuid owner_user_id FK
+        int quantity
+        string status
+        string idempotency_key UK
+        string request_hash
+        datetime expires_at
+        datetime confirmed_at
+        datetime cancelled_at
+        datetime expired_at
+        datetime created_at
+        datetime updated_at
+    }
+    AUDIT_LOGS {
+        uuid id PK
+        uuid actor_id FK
+        string actor_role
+        string action
+        string resource_type
+        string resource_id
+        string outcome
+        string request_id
+        json sanitized_metadata
+        datetime created_at
+    }
+
+    USERS ||--o{ ORDERS : "owns"
+    USERS ||--o{ RESERVATIONS : "owns"
+    USERS ||--o{ AUDIT_LOGS : "triggers"
+    ORDERS ||--o| RESERVATIONS : "has"
+    INVENTORY ||--o{ RESERVATIONS : "allocates"

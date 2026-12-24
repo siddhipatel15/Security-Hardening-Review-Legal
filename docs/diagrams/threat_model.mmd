@@ -1,0 +1,37 @@
+flowchart TD
+    subgraph TB0["Untrusted Zone"]
+        U[Authorized Users / Attackers]
+        EXT[External Internet]
+    end
+    subgraph TB1["Edge / DMZ"]
+        N[Nginx Reverse Proxy & TLS 1.3]
+    end
+    subgraph TB2["Application Network (Internal)"]
+        A1[FastAPI Replica 1]
+        A2[FastAPI Replica 2]
+        W[Celery Worker & Beat]
+    end
+    subgraph TB3["Data & Secrets Network (Internal Only)"]
+        DB[(PostgreSQL 16 - Least Privilege)]
+        R[(Redis 7 - Auth + AOF)]
+    end
+    subgraph TB4["Observability Network (Localhost / Internal)"]
+        P[Prometheus]
+        AM[Alertmanager]
+        G[Grafana]
+    end
+
+    U -- "HTTPS + JWT + X-Request-ID" --> N
+    EXT -. "Blocked / Rate Limited" .-> N
+    N -- "HTTP + Trusted Proxy Headers" --> A1
+    N -- "HTTP + Trusted Proxy Headers" --> A2
+    A1 -- "TLS/SQL (Runtime Role)" --> DB
+    A2 -- "TLS/SQL (Runtime Role)" --> DB
+    A1 -- "AUTH + Rate Limit / Broker" --> R
+    A2 -- "AUTH + Rate Limit / Broker" --> R
+    W -- "AUTH Broker" --> R
+    W -- "SQL (Runtime Role)" --> DB
+    P -- "Internal /metrics scrape" --> A1
+    P -- "Internal /metrics scrape" --> A2
+    P --> AM
+    G --> P

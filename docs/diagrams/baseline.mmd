@@ -1,0 +1,7 @@
+flowchart LR
+    U[Law Firm Staff / Client] --> API[FastAPI Single Instance :8000]
+    API --> DB[(PostgreSQL 16 :5432 Exposed)]
+    API --> R[(Redis 7 :6379 Exposed / No Auth)]
+    BEAT[Celery Beat] --> R
+    WORKER[Celery Worker] --> R
+    WORKER --> DB

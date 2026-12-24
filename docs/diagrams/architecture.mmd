@@ -1,0 +1,33 @@
+flowchart TD
+    U[Authorized Law Firm Users]
+    N[Nginx Reverse Proxy and TLS]
+    A1[FastAPI Instance 1 - LexShield]
+    A2[FastAPI Instance 2 - LexShield]
+    W[Celery Worker and Beat]
+    DB[(PostgreSQL 16)]
+    R[(Redis 7 - Auth + AOF)]
+    P[Prometheus]
+    AM[Alertmanager]
+    G[Grafana]
+    CI[GitHub Actions CI/CD]
+    REG[Container Registry]
+
+    U --> N
+    N --> A1
+    N --> A2
+
+    A1 --> DB
+    A2 --> DB
+    A1 --> R
+    A2 --> R
+    W --> R
+    W --> DB
+
+    P --> A1
+    P --> A2
+    P --> AM
+    G --> P
+
+    CI --> REG
+    REG -. "Approved Digest Deploy" .-> A1
+    REG -. "Approved Digest Deploy" .-> A2
