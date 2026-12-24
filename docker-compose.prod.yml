@@ -1,0 +1,36 @@
+# LexShield — Production Docker Compose Overrides (TLS + Zero Exposed Data Ports)
+# Usage: docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d
+
+services:
+  postgres:
+    ports: !reset []
+
+  redis:
+    ports: !reset []
+
+  api-1:
+    environment:
+      APP_ENV: production
+      APP_DEBUG: "false"
+      HSTS_ENABLED: "true"
+      ENABLE_DOCS: "false"
+      RATE_LIMIT_FAILURE_MODE: closed
+    restart: always
+
+  api-2:
+    environment:
+      APP_ENV: production
+      APP_DEBUG: "false"
+      HSTS_ENABLED: "true"
+      ENABLE_DOCS: "false"
+      RATE_LIMIT_FAILURE_MODE: closed
+    restart: always
+
+  nginx:
+    ports: !override
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx/production.conf:/etc/nginx/nginx.conf:ro
+      - ${TLS_CERT_DIR:-/etc/letsencrypt}:/etc/nginx/certs:ro
+    restart: always

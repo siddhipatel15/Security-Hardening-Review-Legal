@@ -1,0 +1,23 @@
+{
+  "title": "LexShield — Service Availability",
+  "uid": "lexshield-infra",
+  "schemaVersion": 39,
+  "version": 1,
+  "tags": ["lexshield", "infrastructure"],
+  "panels": [
+    {
+      "id": 1,
+      "title": "API Instance Scrape Availability",
+      "type": "stat",
+      "gridPos": {"x": 0, "y": 0, "w": 12, "h": 8},
+      "targets": [{"expr": "up{job=~\"lexshield-api-.*\"}", "legendFormat": "{{instance_name}}"}]
+    },
+    {
+      "id": 2,
+      "title": "Dependency Health (from /ready)",
+      "type": "stat",
+      "gridPos": {"x": 12, "y": 0, "w": 12, "h": 8},
+      "targets": [{"expr": "lexshield_dependency_up", "legendFormat": "{{dependency}}"}]
+    }
+  ]
+}

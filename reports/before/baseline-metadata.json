@@ -1,0 +1,71 @@
+{
+  "project": "LexShield — Legal Application Security Hardening",
+  "baseline_source": "T1 Inventory Reservation Engine — Legal",
+  "baseline_commit_sha": "87bc6a8485e58656fcbfe0571663a63274752373",
+  "baseline_tag": "baseline-v1.0.0",
+  "scan_date_utc": "2026-12-24T06:14:53Z",
+  "host_python_version": "3.14.11",
+  "target_python_version": "3.12",
+  "tools": {
+    "bandit": {
+      "version": "1.9.4",
+      "status": "completed",
+      "command": ".venv/Scripts/bandit.exe -r app -f json -o reports/before/bandit.json",
+      "exit_code": 1,
+      "findings_raw": 1,
+      "notes": "1 LOW/HIGH-confidence B311 finding (random.uniform retry backoff jitter — reviewed non-security usage)."
+    },
+    "pip_audit": {
+      "version": "2.10.1",
+      "status": "completed",
+      "command": ".venv/Scripts/pip-audit.exe -r requirements.txt --no-deps --disable-pip -f json -o reports/before/pip-audit.json",
+      "exit_code": 1,
+      "packages_scanned": 17,
+      "vulnerable_packages": 1,
+      "raw_vulnerability_records": 2,
+      "unique_advisories": 1,
+      "notes": "python-dotenv==1.0.1 affected by PYSEC-2026-2270 / CVE-2026-28684 / GHSA-mf9w-mj56-hr94 (fixed in 1.2.2). Flag --no-deps used because dependencies were not installed into the baseline venv; transitive dependencies not audited in baseline mode."
+    },
+    "ruff": {
+      "version": "0.17.8",
+      "status": "completed",
+      "command": ".venv/Scripts/ruff.exe check app tests scripts",
+      "exit_code": 1,
+      "errors": 2,
+      "notes": "UP046 style modernization warnings in app/schemas/common.py."
+    },
+    "secret_regex_scan": {
+      "version": "PowerShell custom redacted scan",
+      "status": "completed",
+      "exit_code": 0,
+      "real_secrets_found": 0,
+      "weak_default_hits": 17,
+      "notes": "gitleaks CLI not installed on host PATH. Regex scan confirmed 0 private keys/API tokens and 17 placeholder/weak password occurrences (change_me in docker-compose.yml/.env.example/README.md; test_password in test configs)."
+    },
+    "gitleaks": {
+      "version": null,
+      "status": "not_run_tool_unavailable",
+      "notes": "gitleaks binary not installed on host PATH; GitHub Actions security.yml configured to run Gitleaks in CI."
+    },
+    "trivy": {
+      "version": null,
+      "status": "not_run_tool_unavailable",
+      "notes": "trivy binary not installed and Docker daemon not running; GitHub Actions security.yml configured to run Trivy fs + image scans."
+    },
+    "owasp_zap": {
+      "version": null,
+      "status": "not_run_docker_daemon_unavailable",
+      "notes": "Docker daemon Linux engine pipe not running during baseline session; baseline scan configuration provided under security_scans/zap/."
+    }
+  },
+  "historical_t1_pytest": {
+    "source_file": "reports/test-results.xml",
+    "timestamp": "2026-12-22T11:03:07.742070+00:00",
+    "tests": 75,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "duration_seconds": 100.894,
+    "notes": "Pre-existing artifact copied from T1; not re-executed against live PostgreSQL/Redis in T4 because Docker daemon is not running."
+  }
+}

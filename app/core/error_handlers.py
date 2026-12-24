@@ -1,4 +1,4 @@
-"""Centralized FastAPI exception handlers returning localized JSON envelopes."""
+"""Centralized FastAPI exception handlers returning localized redacted JSON envelopes."""
 
 from __future__ import annotations
 
@@ -13,6 +13,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from app.core.exceptions import AppException
 from app.core.logging import get_logger
 from app.i18n.translator import translator
+from app.monitoring.metrics import UNEXPECTED_ERRORS_TOTAL
 
 logger = get_logger(__name__)
 
@@ -28,7 +29,11 @@ def _error_response(
     message: str,
     language: str,
     details: dict[str, Any] | None = None,
+    extra_headers: dict[str, str] | None = None,
 ) -> JSONResponse:
+    headers = {"Content-Language": language}
+    if extra_headers:
+        headers.update(extra_headers)
     return JSONResponse(
         status_code=status_code,
         content={
@@ -37,7 +42,7 @@ def _error_response(
             "message": message,
             "details": details or {},
         },
-        headers={"Content-Language": language},
+        headers=headers,
     )
 
 
@@ -48,6 +53,11 @@ def register_exception_handlers(app: FastAPI) -> None:
     async def handle_app_exception(request: Request, exc: AppException) -> JSONResponse:
         lang = _request_language(request)
         message = translator.translate(exc.message_key, language=lang, params=exc.params)
+        extra_headers: dict[str, str] = {}
+        if exc.status_code == 429 and "retry_after_seconds" in exc.details:
+            extra_headers["Retry-After"] = str(exc.details["retry_after_seconds"])
+        if exc.status_code == 401:
+            extra_headers["WWW-Authenticate"] = "Bearer"
         logger.warning(
             "Domain exception handled",
             extra={
@@ -62,6 +72,7 @@ def register_exception_handlers(app: FastAPI) -> None:
             message=message,
             language=lang,
             details=exc.details,
+            extra_headers=extra_headers,
         )
 
     @app.exception_handler(RequestValidationError)
@@ -112,6 +123,7 @@ def register_exception_handlers(app: FastAPI) -> None:
     @app.exception_handler(OperationalError)
     async def handle_operational_error(request: Request, exc: OperationalError) -> JSONResponse:
         lang = _request_language(request)
+        UNEXPECTED_ERRORS_TOTAL.labels(error_code="DATABASE_UNAVAILABLE").inc()
         logger.error(
             "Database operational error",
             extra={
@@ -143,6 +155,7 @@ def register_exception_handlers(app: FastAPI) -> None:
     @app.exception_handler(Exception)
     async def handle_unexpected_error(request: Request, exc: Exception) -> JSONResponse:
         lang = _request_language(request)
+        UNEXPECTED_ERRORS_TOTAL.labels(error_code="INTERNAL_SERVER_ERROR").inc()
         logger.error(
             "Unhandled server exception",
             extra={

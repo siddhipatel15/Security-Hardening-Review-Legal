@@ -32,6 +32,48 @@ class AppException(Exception):
         super().__init__(self.code)
 
 
+class AuthenticationRequired(AppException):
+    status_code = 401
+    code = "AUTHENTICATION_REQUIRED"
+    message_key = "auth.required"
+
+
+class InvalidCredentials(AppException):
+    status_code = 401
+    code = "INVALID_CREDENTIALS"
+    message_key = "auth.invalid_credentials"
+
+
+class PermissionDenied(AppException):
+    status_code = 403
+    code = "PERMISSION_DENIED"
+    message_key = "auth.permission_denied"
+
+
+class RateLimitExceeded(AppException):
+    status_code = 429
+    code = "RATE_LIMIT_EXCEEDED"
+    message_key = "auth.rate_limit_exceeded"
+
+
+class ServiceUnavailable(AppException):
+    status_code = 503
+    code = "SERVICE_UNAVAILABLE"
+    message_key = "health.unavailable"
+
+
+class UserNotFound(AppException):
+    status_code = 404
+    code = "USER_NOT_FOUND"
+    message_key = "user.not_found"
+
+
+class DuplicateEmail(AppException):
+    status_code = 409
+    code = "DUPLICATE_EMAIL"
+    message_key = "user.duplicate_email"
+
+
 class InventoryNotFound(AppException):
     status_code = 404
     code = "INVENTORY_NOT_FOUND"

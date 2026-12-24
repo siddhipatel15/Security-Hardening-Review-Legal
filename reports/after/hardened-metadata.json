@@ -1,0 +1,77 @@
+{
+  "project": "LexShield — Legal Application Security Hardening",
+  "version": "2.0.0",
+  "branch": "hardening/lexshield-v2",
+  "baseline_commit_sha": "87bc6a8485e58656fcbfe0571663a63274752373",
+  "baseline_tag": "baseline-v1.0.0",
+  "scan_date_utc": "2026-12-24T06:24:00Z",
+  "host_python_version": "3.14.11",
+  "target_python_version": "3.12.8",
+  "tools": {
+    "bandit": {
+      "version": "1.9.4",
+      "status": "completed",
+      "command": ".venv/Scripts/bandit.exe -r app -c .bandit -f json -o reports/after/bandit.json",
+      "exit_code": 1,
+      "high": 0,
+      "medium": 0,
+      "low": 2,
+      "notes": "2 reviewed LOW false positives: B311 (random.uniform retry jitter in reservation_service.py:87) and B106 (token_type='bearer' in auth.py:56). Neither suppressed."
+    },
+    "pip_audit": {
+      "version": "2.10.1",
+      "status": "completed",
+      "command": ".venv/Scripts/pip-audit.exe -r requirements.txt --no-deps --disable-pip -f json -o reports/after/pip-audit.json",
+      "exit_code": 0,
+      "packages_scanned": 20,
+      "vulnerable_packages": 0,
+      "unique_advisories": 0,
+      "notes": "python-dotenv upgraded 1.0.1 -> 1.2.2 (fixes CVE-2026-28684). PyJWT 2.10.1 caught mid-remediation with 2026 advisories and upgraded to 2.15.1. Re-scan returned zero known vulnerabilities."
+    },
+    "sbom": {
+      "status": "completed",
+      "file": "reports/security/sbom.cdx.json",
+      "format": "CycloneDX JSON"
+    },
+    "pytest": {
+      "version": "9.2.0",
+      "status": "completed",
+      "scope": "tests/unit + tests/security (in-memory SQLite + Redis protocol double)",
+      "passed": 69,
+      "failed": 0,
+      "duration_seconds": 7.61,
+      "security_modules_coverage_percent": 91.67,
+      "notes": "Real PostgreSQL/Redis concurrency tests (tests/integration, tests/e2e) require Docker daemon; preserved intact for CI/Docker execution."
+    },
+    "ruff": {
+      "version": "0.17.8",
+      "status": "completed",
+      "exit_code": 0,
+      "errors": 0
+    },
+    "mypy": {
+      "version": "2.5.0",
+      "status": "completed",
+      "exit_code": 1,
+      "files_checked": 67,
+      "errors": 2,
+      "notes": "2 pre-existing typing annotations: app/schemas/reservation.py:42 [prop-decorator] and app/core/config.py:220 [call-arg]."
+    },
+    "secret_regex_scan": {
+      "status": "completed",
+      "high_confidence_hits": 0
+    },
+    "gitleaks": {
+      "status": "not_run_tool_unavailable",
+      "notes": "CLI not installed locally; configured in .github/workflows/security.yml."
+    },
+    "trivy": {
+      "status": "not_run_tool_unavailable",
+      "notes": "CLI not installed and Docker daemon stopped; configured in .github/workflows/security.yml."
+    },
+    "owasp_zap": {
+      "status": "not_run_docker_daemon_unavailable",
+      "notes": "Docker daemon stopped; local scan guide under security_scans/zap/README.md."
+    }
+  }
+}

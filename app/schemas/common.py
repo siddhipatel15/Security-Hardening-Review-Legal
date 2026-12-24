@@ -2,14 +2,12 @@
 
 from __future__ import annotations
 
-from typing import Any, Generic, TypeVar
+from typing import Any
 
 from pydantic import BaseModel, Field
 
-T = TypeVar("T")
 
-
-class ApiResponse(BaseModel, Generic[T]):
+class ApiResponse[T](BaseModel):
     """Standard success envelope returned by all REST endpoints."""
 
     success: bool = Field(default=True, examples=[True])
@@ -36,7 +34,7 @@ class PaginationMeta(BaseModel):
     total_pages: int = Field(..., ge=0, examples=[1])
 
 
-class PaginatedData(BaseModel, Generic[T]):
+class PaginatedData[T](BaseModel):
     """Container holding paginated items and page metadata."""
 
     items: list[T]

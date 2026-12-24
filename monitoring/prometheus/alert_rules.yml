@@ -1,0 +1,68 @@
+groups:
+  - name: lexshield_operational_and_security_alerts
+    rules:
+      - alert: LexShieldInstanceDown
+        expr: up{job=~"lexshield-api-.*"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "LexShield API instance unavailable"
+          description: "Prometheus cannot scrape {{ $labels.instance }} for more than 1 minute."
+
+      - alert: LexShieldHigh5xxRate
+        expr: |
+          (sum(rate(lexshield_http_requests_total{status_code=~"5.."}[5m]))
+          / clamp_min(sum(rate(lexshield_http_requests_total[5m])), 0.001)) > 0.05
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Elevated HTTP 5xx error rate (>5%)"
+          description: "Provisional threshold exceeded over the last 5 minutes."
+
+      - alert: LexShieldHighP95Latency
+        expr: |
+          histogram_quantile(0.95, sum(rate(lexshield_http_request_duration_seconds_bucket[5m])) by (le)) > 0.5
+        for: 3m
+        labels:
+          severity: warning
+        annotations:
+          summary: "API P95 latency exceeds 500ms provisional target"
+          description: "Investigate DB lock contention, Argon2 CPU load, or replica saturation."
+
+      - alert: LexShieldAuthFailureSpike
+        expr: sum(rate(lexshield_auth_events_total{outcome="failed"}[5m])) > 1
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Elevated failed login attempts"
+          description: "Possible credential stuffing or brute-force attempt detected."
+
+      - alert: LexShieldAuthzDenialSpike
+        expr: sum(rate(lexshield_authz_denials_total[5m])) > 0.5
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Unusual authorization denial volume"
+          description: "Investigate potential horizontal/vertical access probing."
+
+      - alert: LexShieldRateLimitRejections
+        expr: sum(rate(lexshield_rate_limit_rejections_total[5m])) > 0.5
+        for: 1m
+        labels:
+          severity: info
+        annotations:
+          summary: "Distributed rate limiter actively rejecting requests"
+          description: "Review traffic source patterns at Nginx."
+
+      - alert: LexShieldDependencyDown
+        expr: lexshield_dependency_up == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Critical dependency unavailable ({{ $labels.dependency }})"
+          description: "Readiness probe reported {{ $labels.dependency }} down."

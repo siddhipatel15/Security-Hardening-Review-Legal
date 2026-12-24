@@ -1,0 +1,6 @@
+exclude_dirs:
+  - .venv
+  - tests
+  - reports
+  - load_tests
+skips: []

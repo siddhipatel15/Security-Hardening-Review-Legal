@@ -1,0 +1,26 @@
+name: Approved Deployment
+
+on:
+  workflow_dispatch:
+    inputs:
+      image_digest:
+        description: "Immutable sha256 digest approved for deployment"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - name: Record approved release metadata (manual infrastructure hook)
+        run: |
+          echo "Approved image digest: ${{ inputs.image_digest }}"
+          echo "Deploy requires configured production host secrets (DEPLOY_HOST, DEPLOY_USER, DEPLOY_KEY)."
+          echo "Execute scripts/deploy.sh on target host after approving the environment gate."

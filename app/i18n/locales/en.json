@@ -37,5 +37,18 @@
   "validation.invalid_field": "Invalid value for field '{field}'.",
   "error.database_unavailable": "The database is temporarily unavailable. Please try again later.",
   "error.internal_server_error": "An unexpected internal server error occurred.",
-  "error.http_error": "The request could not be completed."
+  "error.http_error": "The request could not be completed.",
+  "auth.required": "Authentication is required.",
+  "auth.invalid_credentials": "Invalid email or password.",
+  "auth.permission_denied": "You do not have permission to perform this action.",
+  "auth.rate_limit_exceeded": "Too many attempts. Please try again later.",
+  "auth.login_succeeded": "Authentication successful.",
+  "auth.logout_succeeded": "Signed out and token revoked successfully.",
+  "auth.profile_retrieved": "Authenticated profile retrieved successfully.",
+  "user.created": "User account created successfully.",
+  "user.listed": "User accounts retrieved successfully.",
+  "user.updated": "User account updated successfully.",
+  "user.not_found": "User account not found.",
+  "user.duplicate_email": "A user with this email or employee reference already exists.",
+  "audit.listed": "Security audit logs retrieved successfully."
 }

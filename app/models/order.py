@@ -1,10 +1,11 @@
-"""Order ORM model."""
+"""Order ORM model with server-side owner binding (LEX-002)."""
 
 from __future__ import annotations
 
+import uuid
 from typing import TYPE_CHECKING
 
-from sqlalchemy import CheckConstraint, Index, String
+from sqlalchemy import CheckConstraint, ForeignKey, Index, String, Uuid
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.models.base import Base, TimestampMixin, UUIDPrimaryKeyMixin
@@ -25,10 +26,16 @@ class Order(UUIDPrimaryKeyMixin, TimestampMixin, Base):
         ),
         Index("ix_orders_status", "status"),
         Index("ix_orders_employee_reference", "employee_reference"),
+        Index("ix_orders_owner_user_id", "owner_user_id"),
     )
 
     order_reference: Mapped[str] = mapped_column(String(100), unique=True, nullable=False)
     employee_reference: Mapped[str] = mapped_column(String(100), nullable=False)
+    owner_user_id: Mapped[uuid.UUID | None] = mapped_column(
+        Uuid(as_uuid=True),
+        ForeignKey("users.id", ondelete="RESTRICT"),
+        nullable=True,
+    )
     status: Mapped[str] = mapped_column(
         String(20),
         nullable=False,

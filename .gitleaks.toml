@@ -1,0 +1,19 @@
+title = "LexShield Gitleaks Configuration"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Synthetic test fixtures and placeholder templates only"
+paths = [
+  '''^\.env\.example$''',
+  '''^tests/''',
+  '''^docs/''',
+  '''^reports/''',
+]
+regexes = [
+  '''REPLACE_WITH_.*''',
+  '''dev-only-ephemeral-.*''',
+  '''ci-ephemeral-.*''',
+  '''LexShield#DummyTimingEqualizer!2026''',
+]
