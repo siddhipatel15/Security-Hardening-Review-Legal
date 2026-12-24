@@ -1,0 +1,3 @@
+Method,Name,Error,Occurrences
+GET,/health,HTTPError('503 Server Error: Service Temporarily Unavailable for url: /health'),28
+POST,/api/v1/auth/login,HTTPError('503 Server Error: Service Temporarily Unavailable for url: /api/v1/auth/login'),80

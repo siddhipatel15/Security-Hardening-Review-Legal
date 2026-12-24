@@ -28,10 +28,14 @@ LexShield is the security-hardened evolution (`v2.0.0`) of the **Inventory Reser
 | **Automated Tests (`pytest`)** | **69 passed, 0 failed** (`tests/unit` + `tests/security`) | [reports/tests/pytest-results.xml](reports/tests/pytest-results.xml) |
 | **Security Module Coverage** | **91.67%** (`app/security`, `app/middleware`, `config`, `auth`/`users`/`audit` routes) | [reports/tests/coverage-security.xml](reports/tests/coverage-security.xml) |
 | **Ruff Linting** | **0 errors** | Terminal verified |
+| **Gitleaks (Docker)** | **0 leaks** across `5 commits` (`1.09 MB`) | [reports/after/gitleaks-redacted.json](reports/after/gitleaks-redacted.json) |
+| **Live Docker Stack** | **10 containers healthy/Up**, E2E auth/`en`/`hi`/`gu`/revoke/Prometheus **`PASS`** | [reports/deployment/live-verification.md](reports/deployment/live-verification.md) |
+| **PostgreSQL Backup/Restore** | SHA-256 `OK`, exact row-count match (`audit_logs=2, inventory=1, users=1`) | [docs/BACKUP_RECOVERY.md](docs/BACKUP_RECOVERY.md) |
+| **Locust (Scenario A)** | Captured live Nginx `503` burst throttling (100 users from 1 IP) | [reports/performance/normal/report.html](reports/performance/normal/report.html) |
 | **CycloneDX SBOM** | Generated | [reports/security/sbom.cdx.json](reports/security/sbom.cdx.json) |
 | **OpenAPI Spec** | 17 paths exported | [docs/openapi.json](docs/openapi.json) |
 
-> **Honest Limitations**: Docker Desktop's daemon was stopped on the build host, so live PostgreSQL/Redis integration & concurrency re-runs, Trivy image scans, OWASP ZAP baseline scans, live backup restoration drills, and Locust 10× load benchmarks are **pending Docker daemon start** (not fabricated). Full details: [docs/REMEDIATION_REPORT.md](docs/REMEDIATION_REPORT.md).
+> **Honest Limitations**: Trivy (`fs` + `image`), OWASP ZAP, and the clean isolated Locust 10× run could not complete locally because Windows `C:` drive hit **`0.01 GB` free** inside Docker Desktop's default WSL2 VHDX (`D:` has `122.61 GB` free). Move Docker Desktop's disk image to `D:` or run `.github/workflows/security.yml` on GitHub Actions. Full details: [docs/REMEDIATION_REPORT.md](docs/REMEDIATION_REPORT.md) and [docs/PERFORMANCE_REPORT.md](docs/PERFORMANCE_REPORT.md).
 
 ---
 

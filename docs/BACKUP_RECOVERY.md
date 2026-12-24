@@ -32,7 +32,18 @@ export PGPASSWORD="<FROM_SECRETS_MANAGER>"
 ./scripts/restore_database.sh backups/lexshield_20261224T060000Z.sql.gz
 ```
 
-## 5. Verification Status
+## 5. Live Rehearsal Verification Evidence (`2026-12-24T08:00:31Z`)
 
-- Backup and restore scripts are implemented with SHA-256 verification and strict `ON_ERROR_STOP=1`.
-- **Live PostgreSQL restore rehearsal**: Pending Docker daemon availability (not falsely claimed as executed during this local session). Run against a disposable local PostgreSQL 16 container and record the output under `reports/deployment/`.
+Executed directly against the running `lexshield_postgres` (`postgres:16.6-alpine`) container using synthetic records:
+
+```text
+Archive      : /tmp/lexshield_rehearsal_20261224T080031Z.sql.gz
+SHA-256      : a6e7dad8dbc3b42cc6cc64fd3ab7f5b3c6b6ef9c1d0edb3a5669b7f57cf118aa (OK)
+Target DB    : lexshield_restore_verify (disposable isolated database)
+Source counts: audit_logs=2, inventory=1, users=1
+Restored     : audit_logs=2, inventory=1, users=1
+Match        : True
+Cleanup      : Dropped lexshield_restore_verify and removed temp archive
+```
+
+> Note: This verifies logical backup/checksum/restore integrity on synthetic data; production RTO (30 min) and RPO (15 min) targets remain provisional until tested with realistic production data volume and off-host WAL archiving.

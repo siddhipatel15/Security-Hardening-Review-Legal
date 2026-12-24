@@ -27,11 +27,14 @@
 | >= 1 automated regression test per fix | `tests/security/regression/test_lex_001.py`–`test_lex_011.py` | 69 passed, 0 failed (`91.67%` security cov) | Verified |
 | Before & after dependency scans | `requirements.txt` (`python-dotenv` `1.0.1`→`1.2.2`, `PyJWT` `2.10.1`→`2.15.1`) | `reports/before/pip-audit.json` vs `reports/after/pip-audit.json` (`0` vulns) | Verified |
 | CycloneDX SBOM | `reports/security/sbom.cdx.json` | Generated via `pip-audit` | Verified |
-| CI/CD, secrets, Docker, Nginx | `.github/workflows/{ci,security,build,deploy}.yml`, `Dockerfile`, `docker-compose*.yml`, `nginx/` | `test_lex_004.py`, `test_lex_011.py` | Implemented |
-| Monitoring & alerting | `app/monitoring/metrics.py`, `monitoring/prometheus/`, `monitoring/grafana/`, `monitoring/alertmanager/` | `test_lex_009.py` | Implemented |
-| Rollback plan & backup scripts | `docs/ROLLBACK_PLAN.md`, `docs/BACKUP_RECOVERY.md`, `scripts/{deploy,rollback,backup_database,restore_database}.sh` | Live restore rehearsal pending Docker | Implemented |
+| CI/CD, secrets, Docker, Nginx | `.github/workflows/{ci,security,build,deploy}.yml`, `Dockerfile`, `docker-compose*.yml`, `nginx/` | `test_lex_004.py`, `test_lex_011.py`, verified SHAs (`678f87f`) | Verified |
+| Gitleaks secret scan | `.gitleaks.toml`, `zricethezav/gitleaks` | `reports/after/gitleaks-redacted.json` (`0 leaks`, 5 commits) | Verified |
+| Monitoring & alerting | `app/monitoring/metrics.py`, `monitoring/prometheus/`, `monitoring/grafana/`, `monitoring/alertmanager/` | `test_lex_009.py`, live targets `up` (`live-verification.md`) | Verified |
+| Rollback plan & backup scripts | `docs/ROLLBACK_PLAN.md`, `docs/BACKUP_RECOVERY.md`, `scripts/*.sh` | Live PG backup/restore match (`audit_logs=2, inventory=1, users=1`) | Verified |
+| Live local deployment proof | `docker-compose.yml`, `nginx/nginx.conf` | `reports/deployment/live-verification.md` (10 containers healthy, `smoke_test` PASS) | Verified |
 | One-page 10× capacity estimate | `docs/CAPACITY_ESTIMATE.md`, `docs/CAPACITY_APPENDIX.md` | Provisional estimates documented | Implemented |
-| Locust 10× benchmarks | `load_tests/locustfile.py`, `docs/PERFORMANCE_REPORT.md` | Blocked (Docker daemon stopped) | Blocked |
+| Locust benchmarks | `load_tests/locustfile.py`, `docs/PERFORMANCE_REPORT.md` | Scenario A captured (`reports/performance/normal/`); 10× blocked by `C:` disk full (`0.01 GB`) | Blocked |
+| Trivy & OWASP ZAP | `.github/workflows/security.yml`, `security_scans/zap/README.md` | Local Docker blocked by `C:` disk full (`0.01 GB`); move VHDX to `D:` (`122.61 GB`) or run in CI | Blocked |
 | 5-min demo script & retrospective | `docs/DEMO_SCRIPT.md`, `docs/RETROSPECTIVE.md` | Ready for recording/review | Implemented |
 | Live deployment URL & video link | Placeholders above | Pending user action | Not started |
 
