@@ -1,6 +1,6 @@
 # Multi-stage hardened Dockerfile for LexShield (LEX-011)
 # Note: Replace tag with exact immutable registry digest (@sha256:...) in production pipelines.
-FROM python:3.12.8-slim AS builder
+FROM python:3.15.2-slim AS builder
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
@@ -15,7 +15,7 @@ COPY requirements.txt ./
 RUN pip wheel --no-cache-dir --wheel-dir /wheels -r requirements.txt
 
 
-FROM python:3.12.8-slim AS runtime
+FROM python:3.15.2-slim AS runtime
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
