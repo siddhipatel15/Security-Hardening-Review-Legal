@@ -160,6 +160,12 @@ services:
       CELERY_BROKER_URL: ${CELERY_BROKER_URL:?CELERY_BROKER_URL must be set in .env}
       JWT_SECRET_KEY: ${JWT_SECRET_KEY:?JWT_SECRET_KEY must be set in .env}
     command: ["celery", "-A", "app.workers.celery_app:celery_app", "worker", "--loglevel=INFO", "--concurrency=2"]
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import os; assert any('celery' in open(f'/proc/{p}/cmdline','rb').read().decode('utf-8','ignore') for p in os.listdir('/proc') if p.isdigit())\""]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
     networks:
       - data
     security_opt:
@@ -217,7 +223,7 @@ services:
     container_name: lexshield_nginx
     restart: unless-stopped
     ports:
-      - "127.0.0.1:8080:8080"
+      - "127.0.0.1:${NGINX_PORT:-8080}:8080"
     volumes:
       - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
     networks:
@@ -249,6 +255,7 @@ services:
       - prometheus_data:/prometheus
     networks:
       - monitoring
+      - frontend
     security_opt:
       - no-new-privileges:true
 
@@ -262,6 +269,7 @@ services:
       - ./monitoring/alertmanager/alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro
     networks:
       - monitoring
+      - frontend
     security_opt:
       - no-new-privileges:true
 
@@ -281,6 +289,7 @@ services:
       - grafana_data:/var/lib/grafana
     networks:
       - monitoring
+      - frontend
     security_opt:
       - no-new-privileges:true
     depends_on:

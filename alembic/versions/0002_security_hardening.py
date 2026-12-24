@@ -113,7 +113,7 @@ def upgrade() -> None:
     )
     op.create_index("ix_reservations_owner_user_id", "reservations", ["owner_user_id"])
 
-    op.drop_constraint("reservations_idempotency_key_key", "reservations", type_="unique")
+    op.drop_constraint("uq_reservations_idempotency_key", "reservations", type_="unique")
     op.create_unique_constraint(
         "uq_reservations_owner_idempotency_key",
         "reservations",
@@ -128,7 +128,7 @@ def downgrade() -> None:
         type_="unique",
     )
     op.create_unique_constraint(
-        "reservations_idempotency_key_key",
+        "uq_reservations_idempotency_key",
         "reservations",
         ["idempotency_key"],
     )
