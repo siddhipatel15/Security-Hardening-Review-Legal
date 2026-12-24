@@ -1,0 +1,52 @@
+services:
+  postgres-test:
+    image: postgres:16-alpine
+    container_name: ire_postgres_test
+    environment:
+      POSTGRES_DB: inventory_test_db
+      POSTGRES_USER: inventory_test_user
+      POSTGRES_PASSWORD: test_password
+    ports:
+      - "5433:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U inventory_test_user -d inventory_test_db"]
+      interval: 3s
+      timeout: 3s
+      retries: 15
+
+  redis-test:
+    image: redis:7-alpine
+    container_name: ire_redis_test
+    ports:
+      - "6380:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      timeout: 3s
+      retries: 10
+
+  celery-worker-test:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: ire_celery_worker_test
+    environment:
+      LOG_LEVEL: INFO
+      DATABASE_URL: postgresql+psycopg://inventory_test_user:test_password@postgres-test:5432/inventory_test_db
+      REDIS_URL: redis://redis-test:6379/0
+      CELERY_BROKER_URL: redis://redis-test:6379/0
+      RESERVATION_TTL_SECONDS: 900
+      EXPIRY_SCAN_INTERVAL_SECONDS: 5
+      EXPIRY_BATCH_SIZE: 100
+    command: ["celery", "-A", "app.workers.celery_app:celery_app", "worker", "--loglevel=INFO", "--concurrency=2"]
+    healthcheck:
+      test: ["CMD-SHELL", "celery -A app.workers.celery_app:celery_app inspect ping -d celery@$$HOSTNAME || exit 1"]
+      interval: 15s
+      timeout: 10s
+      retries: 3
+      start_period: 15s
+    depends_on:
+      postgres-test:
+        condition: service_healthy
+      redis-test:
+        condition: service_healthy
